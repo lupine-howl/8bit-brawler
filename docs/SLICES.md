@@ -90,6 +90,18 @@ Update this file when you start/finish a slice.
 - **risk:** medium
 - **verify:** F5 Battle — colored blocks, red hazards knock back, pink springs launch. F1 new seed. Headless: `Battle OK: 4 players on procedural arena`.
 
+### slice-05b — Moving platforms + ladders
+- **status:** `done`
+- **needs:** slice-05
+- **goal:** Procedural arenas include moving platforms and climbable ladders.
+- **acceptance:**
+  - [x] 1–2 moving platforms (AnimatableBody2D, slate teal) with exported speed/counts
+  - [x] 1–2 ladders (ochre) climbable with up/down; jump to dismount
+  - [x] Player `climb_speed` export
+  - [x] Documented in DECISIONS / PRODUCT_SPEC
+- **touch:** `scripts/level/*`, `PlayerController.gd`
+- **verify:** Slate platforms drift; ochre ladders climb with W/Up/T/I.
+
 ---
 
 ## Milestone M2 — Combat + power-ups

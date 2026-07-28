@@ -25,6 +25,8 @@ A classroom-friendly local brawler where students can later drop 8-bit character
   - Environment / platforms: **brown / green / white**
   - Hazards: **red**
   - Springboards: **pink**
+  - Moving platforms: **slate teal**
+  - Ladders: **ochre** (climb with up/down)
 - Safe-ish spawn points for four players.
 - Optional seed for reproducible demos.
 

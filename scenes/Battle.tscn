@@ -58,7 +58,7 @@ offset_right = 316.0
 offset_bottom = 18.0
 theme_override_colors/font_color = Color(0.92549, 0.882353, 0.780392, 1)
 theme_override_font_sizes/font_size = 8
-text = "Pickups S/J/B = speed/jump/bullets (30s)"
+text = "S/J/B pickups — slate=moving  ochre=ladder (climb up/down)"
 horizontal_alignment = 1
 
 

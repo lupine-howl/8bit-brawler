@@ -13,7 +13,7 @@
 | Godot project | Done |
 | 4-player input | Done |
 | Placeholder players | Done |
-| Procedural arena | Done |
+| Procedural arena | Done — + moving platforms + ladders |
 | Combat | HP/stocks, melee, projectiles |
 | Power-ups | Done — S/J/B spawner, 30s refresh, tint + HUD |
 | Character library | Not started |
@@ -23,9 +23,8 @@
 
 ## Recently completed
 
-- `slice-08`: PowerUp + PowerUpSpawner, buff tint/HUD
-- `slice-07`: projectiles (included if merging to main from this stack)
-- `slice-06`…`slice-00`: prior work
+- `slice-05b`: moving platforms + ladders in procedural generator
+- `slice-08`…`slice-00`: prior M0–M2 work
 
 ## Blockers
 
@@ -33,6 +32,6 @@
 
 ## Playtest notes
 
-- Colored cubes: **S** speed, **J** jump, **B** bullets
-- Duration 30s; same pickup again refreshes
-- Active buffs tint the square and append `S`/`J`/`B` on the life HUD
+- **Slate teal** blocks = moving platforms (stand on them)
+- **Ochre** rails/rungs = ladders (hold up/down to climb; jump to leave)
+- Power-ups: **S** / **J** / **B**

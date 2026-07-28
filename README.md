@@ -36,6 +36,7 @@ F5 loads four colored squares on a **procedural** arena (brown/green/white platf
 - Melee: P1 `J`, P2 `,`, P3 `C`, P4 `[` (or gamepad X)
 - Shoot: P1 `K`, P2 `.`, P3 `V`, P4 `]` (or gamepad B)
 - Power-ups: **S** speed, **J** jump, **B** bullets (~30s, refresh on re-pickup)
+- Ladders: climb with up/down (W / ↑ / T / I); jump to dismount
 - Bottom: seed; **F1** new layout; set `Battle.arena_seed` ≥ 0 for a fixed demo
 - 0 HP → lose a stock and respawn; 0 stocks → eliminated
 
@@ -57,7 +58,7 @@ Start at **[AGENTS.md](AGENTS.md)**. Do not skip `docs/STATUS.md` and `docs/SLIC
 ## V1 snapshot
 
 - 4 players: 2× keyboard, 2× gamepad
-- Procedural one-screen block arenas (brown/green/white platforms, red hazards, pink springs)
+- Procedural one-screen block arenas (brown/green/white platforms, red hazards, pink springs, slate movers, ochre ladders)
 - Square placeholders with full moveset (move, jump, melee, shoot)
 - Power-ups: speed, bullets, jump (~30s)
 - Character library + start screen selection (scaffold → playable across M3)
