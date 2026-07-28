@@ -1,16 +1,16 @@
 # Status
 
 **Last updated:** 2026-07-28  
-**Current milestone:** M0 — Docs & contract  
-**Next slice:** `slice-01` — Godot project bootstrap  
-**Active engine project:** not created yet (docs-only repo)
+**Current milestone:** M1 — Playable squares on a procedural arena  
+**Next slice:** `slice-02` — Input map for 4 players  
+**Active engine project:** Godot 4.3 (`project.godot`, main scene `scenes/Boot.tscn`)
 
 ## Snapshot
 
 | Area | State |
 |------|--------|
-| Agent docs / workflow | In progress (this change) |
-| Godot project | Not started |
+| Agent docs / workflow | Done (M0) |
+| Godot project | Done — 320×180 pixel bootstrap |
 | 4-player input | Not started |
 | Placeholder players | Not started |
 | Procedural arena | Not started |
@@ -23,8 +23,8 @@
 
 ## Recently completed
 
-- Product plan captured as agent-readable docs (`AGENTS.md`, `docs/*`)
-- Workflow choice: **spec-driven vertical slices** (not sprint agile)
+- `slice-01`: Godot 4.3 project with Boot scene, nearest filter, integer viewport stretch
+- `slice-00`: Agent-readable docs + slice workflow
 
 ## Blockers
 
@@ -32,4 +32,4 @@
 
 ## Playtest notes
 
-- None yet
+- Headless Godot 4.3 load of this project should print boot OK and exit cleanly.

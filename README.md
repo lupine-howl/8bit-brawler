@@ -2,7 +2,20 @@
 
 Local 4-player 8-bit brawler for a school project: procedural single-screen arenas, placeholder square fighters (student sprites later), character library, and timed power-ups.
 
-**Engine:** Godot 4.x (GDScript) — project files arrive in `slice-01`.
+**Engine:** Godot **4.3+** (GDScript)
+
+## Run the game
+
+1. Install [Godot 4.3+](https://godotengine.org/download) (standard build, not .NET).
+2. Open Godot → **Import** → select this repo’s `project.godot`.
+3. Press **F5** (or Play). The main scene is `scenes/Boot.tscn`.
+
+Pixel settings already in the project:
+
+- Base viewport: **320×180**
+- Window override: 1280×720
+- Stretch: `viewport` + `keep` + **integer** scale
+- Default canvas texture filter: **Nearest**
 
 ## For humans
 
@@ -33,4 +46,4 @@ This repo uses **spec-driven vertical slices**, not Scrum sprints. See [docs/WOR
 
 ## Current status
 
-See [docs/STATUS.md](docs/STATUS.md). Next implementation slice: **Godot project bootstrap**.
+See [docs/STATUS.md](docs/STATUS.md).

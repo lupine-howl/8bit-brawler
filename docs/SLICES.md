@@ -25,16 +25,17 @@ Update this file when you start/finish a slice.
 ## Milestone M1 — Playable squares on a procedural arena
 
 ### slice-01 — Godot project bootstrap
-- **status:** `todo`
+- **status:** `done`
 - **needs:** slice-00
 - **goal:** Godot 4 project opens with pixel-friendly viewport settings.
 - **acceptance:**
-  - [ ] `project.godot` committed
-  - [ ] Main scene placeholder set (can be empty Battle or Boot)
-  - [ ] Stretch / viewport configured for pixel art (nearest)
-  - [ ] README explains how to open/run in Godot 4
+  - [x] `project.godot` committed
+  - [x] Main scene placeholder set (can be empty Battle or Boot)
+  - [x] Stretch / viewport configured for pixel art (nearest)
+  - [x] README explains how to open/run in Godot 4
 - **touch:** project root, README
 - **risk:** low
+- **verify:** Open in Godot 4.3 → F5 shows Boot title on dark navy 320×180 (integer-scaled). Headless: `godot --headless --path . --quit-after 2`
 
 ### slice-02 — Input map for 4 players
 - **status:** `todo`

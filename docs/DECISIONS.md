@@ -4,6 +4,12 @@ Add newest entries at the top. Keep each entry short. Agents must not reverse a 
 
 ---
 
+## 2026-07-28 — Viewport is 320×180 with integer scale
+
+- **Decision:** Base viewport **320×180**, window override 1280×720, stretch mode `viewport` + aspect `keep` + scale_mode `integer`, canvas texture filter **Nearest**.
+- **Why:** Classic 16:9 pixel playground; integer scale keeps blocks crisp on classroom projectors.
+- **Implications:** Level generator and UI should author in 320×180 space.
+
 ## 2026-07-28 — Spec-driven slices over classic agile
 
 - **Decision:** Manage work with ordered vertical slices + living STATUS, not Scrum sprints.
@@ -31,7 +37,7 @@ Add newest entries at the top. Keep each entry short. Agents must not reverse a 
 
 Record the choice here when implemented:
 
-1. Viewport resolution (candidates: 320×180 vs 640×360)
+1. ~~Viewport resolution~~ → **320×180** (see above)
 2. Damage model: stocks vs HP bar
 3. Hazard behavior: instant KO vs damage ticks vs knockback-only
 4. Win condition: last stock standing vs first to N KOs
