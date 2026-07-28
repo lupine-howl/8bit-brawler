@@ -18,6 +18,7 @@ const SPRING_REACH_Y := 6
 ## Empty tiles required above a walkable shelf so a 12px fighter fits (2 tiles
 ## ≈ 16px) with one tile of breathing room — also keeps ladder exits usable.
 const MIN_WALK_CLEARANCE := 3
+const MINE_HITS_TO_BREAK := 3
 
 const HazardScript := preload("res://scripts/level/HazardBlock.gd")
 const SpringScript := preload("res://scripts/level/SpringBoard.gd")
@@ -527,6 +528,37 @@ func destroy_tiles_near(world_pos: Vector2, radius_tiles: int = 2) -> void:
 			_destroy_tile_at(center.x + dx, center.y + dy)
 
 
+## Melee mining: fade the tile, break it after MINE_HITS_TO_BREAK hits.
+func apply_melee_mine(body: Node) -> bool:
+	if body == null or not is_instance_valid(body):
+		return false
+	if not body.is_in_group("mineable"):
+		return false
+	if not body.has_meta("tile_cell"):
+		return false
+	var cell: Vector2i = body.get_meta("tile_cell")
+	if not _tile_bodies.has(cell) or _tile_bodies[cell] != body:
+		return false
+	var hits: int = int(body.get_meta("mine_hits", 0)) + 1
+	body.set_meta("mine_hits", hits)
+	var visual := _tile_visual(body)
+	if visual != null:
+		var left := maxi(MINE_HITS_TO_BREAK - hits, 0)
+		visual.modulate.a = clampf(float(left) / float(MINE_HITS_TO_BREAK), 0.2, 1.0)
+		# Slightly lighten so mining reads clearly.
+		visual.modulate.r = minf(visual.modulate.r + 0.08, 1.2)
+	if hits >= MINE_HITS_TO_BREAK:
+		_destroy_tile_at(cell.x, cell.y)
+	return true
+
+
+func _tile_visual(body: Node) -> CanvasItem:
+	for child in body.get_children():
+		if child is ColorRect:
+			return child
+	return null
+
+
 func _destroy_tile_at(col: int, row: int) -> void:
 	if row < BORDER or row >= ROWS - BORDER or col < BORDER or col >= COLS - BORDER:
 		return
@@ -850,6 +882,9 @@ func _add_platform_tile(col: int, row: int, color: Color) -> void:
 	body.position = Vector2((col + 0.5) * TILE, (row + 0.5) * TILE)
 	body.collision_layer = 1
 	body.collision_mask = 0
+	body.add_to_group("mineable")
+	body.set_meta("tile_cell", Vector2i(col, row))
+	body.set_meta("mine_hits", 0)
 	var shape := CollisionShape2D.new()
 	var rect := RectangleShape2D.new()
 	rect.size = Vector2(TILE, TILE)
