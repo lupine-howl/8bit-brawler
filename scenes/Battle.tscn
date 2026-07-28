@@ -54,6 +54,12 @@ script = ExtResource("6_camera")
 position_smoothing_enabled = false
 follow_speed = 14.0
 snap_to_pixel = true
+dynamic_zoom_enabled = false
+zoom_close = 1.0
+zoom_far = 0.82
+zoom_close_distance = 90.0
+zoom_far_distance = 220.0
+zoom_speed = 3.5
 
 [node name="HUD" type="CanvasLayer" parent="."]
 script = ExtResource("4_hud")

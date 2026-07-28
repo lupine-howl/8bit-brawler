@@ -52,6 +52,8 @@ const ProjectileScene := preload("res://scenes/Projectile.tscn")
 var facing: int = 1
 var respawn_position: Vector2 = Vector2.ZERO
 var projectile_container: Node = null
+## Used to pick stock-loss respawns near the fight (same screen) instead of a far corner.
+var level_generator: Node = null
 var character_data: Resource = null
 var _coyote_left: float = 0.0
 var _jump_buffer_left: float = 0.0
@@ -486,8 +488,11 @@ func reset_for_match() -> void:
 
 
 func _on_knocked_out(_stocks_remaining: int) -> void:
+	var death_pos := global_position
 	_play_death_animation(func() -> void:
-		global_position = respawn_position
+		var spawn := _pick_respawn_near(death_pos)
+		respawn_position = spawn
+		global_position = spawn
 		velocity = Vector2.ZERO
 		rotation = 0.0
 		modulate = Color(1, 1, 1, 1)
@@ -496,6 +501,12 @@ func _on_knocked_out(_stocks_remaining: int) -> void:
 		visible = true
 		_hurt_invuln_left = 1.0
 	)
+
+
+func _pick_respawn_near(anchor: Vector2) -> Vector2:
+	if level_generator != null and level_generator.has_method("pick_respawn_near"):
+		return level_generator.call("pick_respawn_near", anchor) as Vector2
+	return respawn_position
 
 
 func _on_eliminated() -> void:

@@ -47,6 +47,7 @@ func _ready() -> void:
 			_smoke_test_powerup(active[0])
 			_smoke_test_mining()
 			_smoke_test_sprites(active[0])
+			_smoke_test_respawn(active)
 			_smoke_test_scoring(active)
 
 
@@ -328,6 +329,7 @@ func _late_join_player(player_index: int) -> void:
 	elif spawns.size() > 0:
 		spawn = spawns[randi() % spawns.size()]
 	player.set("projectile_container", _projectiles)
+	player.set("level_generator", _level_generator)
 	player.set("respawn_position", spawn)
 	player.global_position = spawn
 	player.velocity = Vector2.ZERO
@@ -363,6 +365,7 @@ func _build_arena_and_place_players() -> void:
 		var idx: int = i + 1
 		var is_active := gm == null or bool(gm.call("is_player_active", idx))
 		player.set("projectile_container", _projectiles)
+		player.set("level_generator", _level_generator)
 		if not is_active:
 			player.visible = false
 			player.set("_controls_enabled", false)
@@ -417,6 +420,20 @@ func _configure_camera() -> void:
 		_camera.limit_top = int(world.position.y)
 		_camera.limit_right = int(world.end.x)
 		_camera.limit_bottom = int(world.end.y)
+
+
+func _smoke_test_respawn(active: Array) -> void:
+	assert(not active.is_empty())
+	assert(_level_generator.has_method("pick_respawn_near"))
+	var player: Node = active[0]
+	var death_pos: Vector2 = player.global_position
+	var spawn: Vector2 = _level_generator.call("pick_respawn_near", death_pos)
+	# Stay near the fight — not a far corner of the 9-screen map.
+	assert(spawn.distance_to(death_pos) < 360.0)
+	var far := Vector2(800.0, 80.0)
+	var near_far: Vector2 = _level_generator.call("pick_respawn_near", far)
+	assert(near_far.distance_to(far) < near_far.distance_to(death_pos))
+	print("Respawn smoke OK")
 
 
 func _smoke_test_scoring(active: Array) -> void:
@@ -496,6 +513,8 @@ func _smoke_test_sprites(player: Node) -> void:
 	player.call("apply_character_data", data)
 	var visual: Node = player.get_node("PlayerVisual")
 	assert(bool(visual.call("has_animation", &"idle")))
+	assert(bool(visual.call("has_animation", &"double_jump")))
+	assert(bool(visual.call("has_animation", &"climb")))
 	visual.call("play", &"run")
 	assert(str(visual.get("_current_anim")) == "run")
 	var sprite: AnimatedSprite2D = visual.get_node("AnimatedSprite2D") as AnimatedSprite2D
