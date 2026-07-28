@@ -4,6 +4,12 @@ Add newest entries at the top. Keep each entry short. Agents must not reverse a 
 
 ---
 
+## 2026-07-28 — Autoload student fighters from `characters/custom/`
+
+- **Decision:** Student characters live under **`res://characters/custom/<id>/`** with a `character.tres`. `CharacterLibrary` scans that folder at startup and appends them. Built-in `square_*` stay in the library scene export. `_template` is never scanned.
+- **Why:** Editing the CharacterLibrary `characters` array in the inspector confused the class workflow.
+- **Implications:** Students only copy a folder + edit tres/frames; no scene registration step.
+
 ## 2026-07-28 — AnimatedSprite2D + SpriteFrames for students
 
 - **Decision:** Fighters play art through `PlayerVisual` → `AnimatedSprite2D` using a per-character **`sprites/frames.tres`** (`SpriteFrames`) with anim names `idle` / `run` / `jump` / `fall` / `shoot` / `melee` / `hurt` / `win`. Students edit frames, FPS, and loop in Godot’s SpriteFrames editor. Fallback: build one-frame anims from `sprites/<name>.png`, then colored square. **Ability gating remains deferred** (`force_all_abilities` stays true).

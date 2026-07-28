@@ -16,7 +16,7 @@
 | Procedural arena | Done — 3×3 screens, retro BG variety, black borders |
 | Combat | Done — follow-cam, chasers, melee mining, death tip/fade |
 | Power-ups | Done |
-| Character library | Done — 4 square CharacterData entries |
+| Character library | Done — builtins + autoload `characters/custom/` |
 | Start screen | Done — unique avatars / 20s timer / sit-outs / late join |
 | Student template | Done — `_template` + `sprites/frames.tres` |
 | Sprite playback | Done — AnimatedSprite2D via SpriteFrames; square fallback |
@@ -36,7 +36,7 @@
 
 ## Playtest notes
 
-- Copy `characters/_template/`, edit `sprites/frames.tres` (FPS/frames/loop); never register `_template` itself
+- Copy `characters/_template/` → `characters/custom/<id>/`, edit frames; **auto-loaded** (no CharacterLibrary array edit)
 - Join with any action; first **ready** starts **20s** countdown (or all 4 ready)
 - Inactive players can Jump mid-match to late-join with a random unused fighter
 - Camera follows the group; F1 new arena; Esc menu

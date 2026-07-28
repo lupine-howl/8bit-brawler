@@ -1,6 +1,6 @@
 # 8bit-brawler
 
-Local 4-player 8-bit brawler for a school project: procedural arenas, placeholder square fighters, character library (see `characters/_template/` + `docs/STUDENT_GUIDE.md`), and timed power-ups.
+Local 4-player 8-bit brawler for a school project: procedural arenas, placeholder squares, and student fighters dropped into `characters/custom/` (see `docs/STUDENT_GUIDE.md`).
 
 **Engine:** Godot **4.3+** (GDScript)
 

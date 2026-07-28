@@ -2,34 +2,29 @@
 
 ## Goal
 
-Drop an 8-bit fighter into the game — including **animated sprites** — without rewriting the player controller.
+Drop an 8-bit fighter into the game — including **animated sprites** — without rewriting code or editing the CharacterLibrary scene.
 
 ## Before you start
 
 - Godot **4.3+** (standard build)
 - Open this project (`project.godot`)
 
-## Recommended path — AnimatedSprite2D / SpriteFrames
+## Add a fighter (auto-loaded)
 
-1. Copy the template folder:  
-   `characters/_template/` → `characters/<your_id>/`
-2. Edit `characters/<your_id>/character.tres`:
+1. Copy the template:  
+   `characters/_template/` → **`characters/custom/<your_id>/`**
+2. Edit `characters/custom/<your_id>/character.tres`:
    - **id** — unique (e.g. `hero_blue`)
    - **display_name** — start screen label
-   - **folder_path** — `res://characters/<your_id>`
-   - **primary_color** — used if sprites fail to load (and for UI swatches)
-3. Open **`characters/<your_id>/sprites/frames.tres`**
-   - This is a **SpriteFrames** resource (edit in Godot’s SpriteFrames panel)
-4. For each animation name below:
-   - Select the anim in the list
-   - Add frames from your PNGs **or** use **Add frames from sprite sheet**
-   - Set **Speed** (FPS) and whether it **Loops**
-5. Register the fighter:
-   - Open `scenes/CharacterLibrary.tscn`
-   - Append your `character.tres` to the **characters** array
-6. Press **F5** → join → pick your fighter → play. You should see your sprites animate.
+   - **folder_path** — `res://characters/custom/<your_id>`
+   - **primary_color** — UI swatch / square fallback color
+3. Open **`sprites/frames.tres`** (SpriteFrames editor in Godot)
+   - For `idle`, `run`, `jump`, `fall`, `shoot`, `melee`, `hurt`, `win`:
+     - add frames (PNGs or **Add frames from sprite sheet**)
+     - set **Speed (FPS)** and **Loop**
+4. Press **F5**. Your fighter is **autoloaded** onto the start screen — no array registration step.
 
-> Never register `characters/_template/character.tres` itself — copy it first.
+> Do **not** leave your fighter in `_template/`. Always copy into `characters/custom/`.
 
 ### Required animation names
 
@@ -44,43 +39,46 @@ Drop an 8-bit fighter into the game — including **animated sprites** — witho
 | `hurt` | no | Optional |
 | `win` | yes | Optional |
 
-Names must match **exactly** (lowercase).
+Names must match **exactly** (lowercase). Draw sprites facing **right** (the game flips for left).
 
 ### Sprite sheet tips
 
-- Pixel art: in Import dock, set **Filter → Nearest** (no blur)
+- Import dock → **Filter = Nearest** for pixel art
 - Keep frame sizes consistent (e.g. 16×16 or 32×32)
-- A horizontal strip per anim works well with “Add frames from sprite sheet”
-- Facing left/right is handled in-game (`flip_h`) — draw sprites facing **right**
+- Horizontal strips work well with “Add frames from sprite sheet”
 
-### Optional shortcuts
+### Shortcuts
 
-- If you only drop `sprites/idle.png`, `run.png`, … (no `frames.tres`), the game builds simple one-frame anims automatically (default ~8 FPS).
-- You can point `CharacterData.sprite_frames_path` at any `SpriteFrames` `.tres` if you keep frames outside `sprites/frames.tres`.
+- Only `sprites/<name>.png` files (no `frames.tres`) → one-frame anims at ~8 FPS
+- No sprites at all → colored square from `primary_color`
 
 ## Fast path — color square only
 
-1. Copy `characters/square_red/` (or the template)
-2. Edit `character.tres` color / name / id
-3. Register in CharacterLibrary  
-No sprites needed — you’ll get a colored square.
+1. Copy `_template/` (or a `square_*` folder) into `characters/custom/<your_id>/`
+2. Edit `character.tres` name / id / color / folder_path
+3. Run — no sprites required
 
 ## Checklist
 
-- [ ] Folder is `characters/<your_id>/` (not `_template`)
-- [ ] `character.tres` id is unique; `folder_path` matches
-- [ ] `sprites/frames.tres` has anims named `idle` / `run` / …
-- [ ] FPS + loop set the way you want
-- [ ] Entry added to CharacterLibrary
-- [ ] In battle, your sprite plays (not only a square)
+- [ ] Folder is `characters/custom/<your_id>/` (not `_template`)
+- [ ] `character.tres` id is unique
+- [ ] `folder_path` is `res://characters/custom/<your_id>`
+- [ ] (Optional) `sprites/frames.tres` edited for FPS / frames
+- [ ] Start screen lists your fighter after F5
+
+## How loading works
+
+| Location | Loaded? |
+|----------|---------|
+| `characters/square_*` | Yes — built-in placeholders |
+| `characters/custom/<id>/` | Yes — **automatic** scan |
+| `characters/_template/` | **No** — copy source only |
+
+You do **not** need to edit `scenes/CharacterLibrary.tscn`.
 
 ## Ability gating (later)
 
-`AbilitySet.force_all_abilities` stays **true** for now — missing anims do **not** disable moves yet. That is deferred to a later slice.
-
-## Tweaking feel
-
-Open `scenes/Player.tscn` → `PlayerController` Inspector exports (speed, jump, cooldowns, …).
+Still deferred — all moves work even if an anim is missing.
 
 ## Start screen controls
 
@@ -91,18 +89,6 @@ Open `scenes/Player.tscn` → `PlayerController` Inspector exports (speed, jump,
 | Ready toggle | Jump |
 | Start early | Enter / Shoot (after the 20s timer has started) |
 
-First ready starts a **20s** timer (or all 4 ready). Unique fighters only. Mid-match, an inactive player can press **Jump** to late-join.
-
 ## Battle tips
 
-- **F1** new arena · **Esc** menu  
-- Melee brown blocks (3 hits) to mine if stuck  
-
-## Where things live
-
-| Thing | Path |
-|-------|------|
-| Template | `characters/_template/` |
-| SpriteFrames to edit | `characters/<id>/sprites/frames.tres` |
-| Library registration | `scenes/CharacterLibrary.tscn` |
-| Playback code | `scripts/player/PlayerVisual.gd` |
+- **F1** new arena · **Esc** menu · melee blocks (3 hits) to dig out if stuck
