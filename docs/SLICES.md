@@ -151,29 +151,30 @@ Update this file when you start/finish a slice.
 ## Milestone M3 — Library + start screen
 
 ### slice-09 — CharacterData + CharacterLibrary
-- **status:** `todo`
+- **status:** `done`
 - **needs:** slice-01
 - **goal:** Editor-visible library of character resources/nodes.
 - **acceptance:**
-  - [ ] `CharacterData` resource with id, display name, folder, color
-  - [ ] Library enumerates registered characters
-  - [ ] At least four V1 placeholder entries (squares)
-  - [ ] Documented how to register a new entry (pointer to STUDENT_GUIDE)
-- **note:** Can proceed in parallel with M2 only if it does not edit player combat files heavily; prefer after slice-05 if unsure.
+  - [x] `CharacterData` resource with id, display name, folder, color
+  - [x] Library enumerates registered characters
+  - [x] At least four V1 placeholder entries (squares)
+  - [x] Documented how to register a new entry (pointer to STUDENT_GUIDE)
 - **touch:** `scripts/characters/*`, `characters/*`
 - **risk:** low
+- **verify:** Autoload prints `CharacterLibrary: 4 fighters registered`.
 
 ### slice-10 — Start screen select → battle
-- **status:** `todo`
+- **status:** `done`
 - **needs:** slice-05, slice-09
 - **goal:** Players join, pick library fighters, start a brawl.
 - **acceptance:**
-  - [ ] Start screen lists library characters
-  - [ ] P1–P4 can select (and show readiness)
-  - [ ] Battle receives selections and spawns matching colors/data
-  - [ ] New procedural layout each battle start (or seeded retry)
+  - [x] Start screen lists library characters
+  - [x] P1–P4 can select (and show readiness)
+  - [x] Battle receives selections and spawns matching colors/data
+  - [x] New procedural layout each battle start (or seeded retry)
 - **touch:** `StartScreen.tscn`, GameManager, Battle
 - **risk:** medium
+- **verify:** Main scene StartScreen → ready up → Battle. Esc returns. Headless auto-starts seed=42.
 
 ---
 

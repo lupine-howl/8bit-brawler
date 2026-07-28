@@ -1,9 +1,9 @@
 # Status
 
 **Last updated:** 2026-07-28  
-**Current milestone:** M2 complete → next **M3 Library + start screen**  
-**Next slice:** `slice-09` — CharacterData + CharacterLibrary  
-**Active engine project:** Godot 4.3 — `scenes/Battle.tscn`
+**Current milestone:** M3 — Library + start screen  
+**Next slice:** `slice-11` — Student character template  
+**Active engine project:** Godot 4.3 — main scene `scenes/StartScreen.tscn`
 
 ## Snapshot
 
@@ -13,18 +13,19 @@
 | Godot project | Done |
 | 4-player input | Done |
 | Placeholder players | Done |
-| Procedural arena | Done — + moving platforms + ladders |
-| Combat | HP/stocks, melee, projectiles |
-| Power-ups | Done — S/J/B spawner, 30s refresh, tint + HUD |
-| Character library | Not started |
-| Start screen | Not started |
-| Student template | Stub guide only |
+| Procedural arena | Done — movers + ladders |
+| Combat | Done — HP/stocks, melee, projectiles |
+| Power-ups | Done |
+| Character library | Done — 4 square CharacterData entries |
+| Start screen | Done — select / ready / start → Battle |
+| Student template | Guide updated; `_template` still slice-11 |
 | Ability gating | Stub (`force_all_abilities = true`) |
 
 ## Recently completed
 
-- `slice-05b`: moving platforms + ladders in procedural generator
-- `slice-08`…`slice-00`: prior M0–M2 work
+- `slice-09` + `slice-10`: CharacterLibrary + StartScreen select flow (bundled)
+- `slice-05b`: moving platforms + ladders
+- `slice-08`…`slice-00`: prior work
 
 ## Blockers
 
@@ -32,6 +33,5 @@
 
 ## Playtest notes
 
-- **Slate teal** blocks = moving platforms (stand on them)
-- **Ochre** rails/rungs = ladders (hold up/down to climb; jump to leave)
-- Power-ups: **S** / **J** / **B**
+- Boot → roster + P1–P4 slots; Left/Right change fighter; Jump ready; Enter/Shoot starts when all ready
+- Battle uses selected colors; Esc → start screen; F1 new arena

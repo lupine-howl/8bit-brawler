@@ -1,18 +1,29 @@
 # Student guide — adding a character
 
-> Status: **stub**. Filled out when `slice-11` lands. The contract below is intentional and should stay stable.
-
 ## Goal
 
 Drop an 8-bit character into the game without rewriting the player controller.
 
-## Planned steps (V1 → post-V1)
+## V1 steps (colored square / CharacterData)
 
-1. Copy `characters/_template/` (created in `slice-11`) to `characters/<your_name>/`.
-2. Add sprite frames / sprite sheet for the animation names below.
-3. Create or edit `character.tres` (`CharacterData`) with display name + colors.
-4. Register the character in the **CharacterLibrary** node/resource in the editor.
-5. Run the game → select your fighter on the start screen.
+1. Copy an existing folder, e.g. `characters/square_red/` → `characters/<your_name>/`.
+2. Edit `character.tres`:
+   - `id` — unique string
+   - `display_name` — shown on the start screen
+   - `folder_path` — `res://characters/<your_name>`
+   - `primary_color` — square color in V1
+3. Register it in the library:
+   - Open `scenes/CharacterLibrary.tscn`
+   - In the Inspector, append your `character.tres` to the **characters** array  
+   - (If the array is empty at runtime, the library also tries to load the four built-in square paths.)
+4. Run the game → Start Screen lists your fighter → players select with Left/Right.
+
+## Later steps (sprites / anims — slice-11+)
+
+1. Prefer copying `characters/_template/` when it exists.
+2. Add sprite frames for the animation names below.
+3. Keep `character.tres` + CharacterLibrary registration as above.
+4. With ability gating on (post-V1), missing `shoot` / `melee` anims disable those moves.
 
 ## Animation names
 
@@ -29,9 +40,17 @@ Drop an 8-bit character into the game without rewriting the player controller.
 
 ## V1 vs later
 
-- **V1:** Library may only contain colored square placeholders; all abilities work.
-- **Later:** With ability gating enabled, missing `shoot` / `melee` / etc. disables those moves.
+- **V1:** Library holds colored square placeholders; all abilities work; color comes from `CharacterData.primary_color`.
+- **Later:** Sprites load from `folder_path`; gating can lock moves by missing anims.
 
 ## Tweaking feel
 
-Open the player scene / `PlayerController` and use the Inspector `@export` values (speed, jump, cooldowns, buff multipliers). Prefer exports over editing script constants.
+Open the player scene / `PlayerController` and use the Inspector `@export` values (speed, jump, climb, cooldowns, buff multipliers). Prefer exports over editing script constants.
+
+## Start screen controls
+
+| Action | Binding (per player) |
+|--------|----------------------|
+| Change fighter | Left / Right |
+| Ready toggle | Jump |
+| Start (all ready) | Enter or Shoot |

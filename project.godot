@@ -12,13 +12,15 @@ config_version=5
 
 config/name="8bit-brawler"
 config/description="Local 4-player 8-bit brawler with procedural single-screen arenas."
-run/main_scene="res://scenes/Battle.tscn"
+run/main_scene="res://scenes/StartScreen.tscn"
 config/features=PackedStringArray("4.3", "Forward Plus")
 config/icon="res://icon.svg"
 
 [autoload]
 
 InputMapSetup="*res://scripts/game/InputMapSetup.gd"
+CharacterLibrary="*res://scenes/CharacterLibrary.tscn"
+GameManager="*res://scripts/game/GameManager.gd"
 
 [display]
 

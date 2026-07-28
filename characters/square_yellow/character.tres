@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CharacterData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/characters/CharacterData.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "square_yellow"
+display_name = "Yellow Square"
+folder_path = "res://characters/square_yellow"
+primary_color = Color(0.91, 0.78, 0.29, 1)
+portrait_path = ""
