@@ -12,11 +12,10 @@ Drop an 8-bit fighter into the game — including **animated sprites** — witho
 ## Add a fighter (auto-loaded)
 
 1. Copy the template:  
-   `characters/_template/` → **`characters/custom/<your_id>/`**
+   `characters/_template/` → **`characters/custom/<your_id>/`**  
+   (the folder name **is** the fighter id)
 2. Edit `characters/custom/<your_id>/character.tres`:
-   - **id** — unique (e.g. `hero_blue`)
    - **display_name** — start screen label
-   - **folder_path** — `res://characters/custom/<your_id>`
    - **primary_color** — UI swatch / square fallback color
 3. Open **`sprites/frames.tres`** (SpriteFrames editor in Godot)
    - For `idle`, `run`, `jump`, `fall`, `shoot`, `melee`, `hurt`, `win`:
@@ -24,7 +23,8 @@ Drop an 8-bit fighter into the game — including **animated sprites** — witho
      - set **Speed (FPS)** and **Loop**
 4. Press **F5**. Your fighter is **autoloaded** onto the start screen — no array registration step.
 
-> Do **not** leave your fighter in `_template/`. Always copy into `characters/custom/`.
+> Do **not** leave your fighter in `_template/`. Always copy into `characters/custom/`.  
+> Leave `id` / `folder_path` blank — the loader fills them from the folder.
 
 ### Required animation names
 
@@ -55,14 +55,13 @@ Names must match **exactly** (lowercase). Draw sprites facing **right** (the gam
 ## Fast path — color square only
 
 1. Copy `_template/` (or a `square_*` folder) into `characters/custom/<your_id>/`
-2. Edit `character.tres` name / id / color / folder_path
+2. Edit `character.tres` display name + color
 3. Run — no sprites required
 
 ## Checklist
 
 - [ ] Folder is `characters/custom/<your_id>/` (not `_template`)
-- [ ] `character.tres` id is unique
-- [ ] `folder_path` is `res://characters/custom/<your_id>`
+- [ ] Folder name is unique (that becomes the id)
 - [ ] (Optional) `sprites/frames.tres` edited for FPS / frames
 - [ ] Start screen lists your fighter after F5
 
@@ -71,10 +70,10 @@ Names must match **exactly** (lowercase). Draw sprites facing **right** (the gam
 | Location | Loaded? |
 |----------|---------|
 | `characters/square_*` | Yes — built-in placeholders |
-| `characters/custom/<id>/` | Yes — **automatic** scan |
+| `characters/custom/<id>/` | Yes — **automatic** scan (`id` + `folder_path` inferred) |
 | `characters/_template/` | **No** — copy source only |
 
-You do **not** need to edit `scenes/CharacterLibrary.tscn`.
+You do **not** need to edit `scenes/CharacterLibrary.tscn`, and you do **not** need to set `id` or `folder_path` in `character.tres`.
 
 ## Ability gating (later)
 

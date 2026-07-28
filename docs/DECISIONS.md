@@ -4,6 +4,11 @@ Add newest entries at the top. Keep each entry short. Agents must not reverse a 
 
 ---
 
+## 2026-07-28 — Infer custom fighter id + folder_path from folder
+
+- **Decision:** For `characters/custom/<folder>/`, `CharacterLibrary` always sets `id` = folder name and `folder_path` = that folder. Students only edit `display_name` / `primary_color` (plus sprites).
+- **Why:** Asking students to re-type paths and ids was redundant and error-prone once drop-in autoload existed.
+
 ## 2026-07-28 — Autoload student fighters from `characters/custom/`
 
 - **Decision:** Student characters live under **`res://characters/custom/<id>/`** with a `character.tres`. `CharacterLibrary` scans that folder at startup and appends them. Built-in `square_*` stay in the library scene export. `_template` is never scanned.
@@ -62,7 +67,7 @@ Add newest entries at the top. Keep each entry short. Agents must not reverse a 
 ## 2026-07-28 — CharacterLibrary autoload + StartScreen main scene
 
 - **Decision:** `CharacterData` resources live under `characters/<id>/character.tres`. `scenes/CharacterLibrary.tscn` is an **autoload** with an exported `characters` array (four V1 squares pre-filled). `GameManager` autoload holds P1–P4 selections. Main scene is **StartScreen**.
-- **Why:** Students register fighters in the editor array; select flow stays separate from Battle.
+- **Why:** Built-in squares stay in the editor array; student fighters drop into `custom/` and are scanned. Select flow stays separate from Battle.
 - **Battle:** reads selections and calls `PlayerController.apply_character_data()` (color for V1). Esc returns to start; F1 still regenerates arena.
 
 ## 2026-07-28 — Moving platforms + ladders in procedural arenas

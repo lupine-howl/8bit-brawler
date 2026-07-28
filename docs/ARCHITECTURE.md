@@ -73,7 +73,7 @@ Agents should create folders as slices need them; do not invent parallel trees.
 ### CharacterLibrary / CharacterData
 
 - Library is editor-visible (node children and/or Resource list).
-- `CharacterData` fields (minimum): `id`, `display_name`, `folder_path`, `primary_color`, optional portrait.
+- `CharacterData` fields: `display_name`, `primary_color` (student-facing); `id` / `folder_path` inferred for `custom/` drop-ins; optional portrait / sprite_frames_path.
 - Start screen enumerates library entries; Battle spawns players with chosen data.
 
 ### Combat

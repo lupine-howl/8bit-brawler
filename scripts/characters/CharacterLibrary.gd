@@ -15,6 +15,7 @@ const CUSTOM_ROOT := "res://characters/custom"
 func _ready() -> void:
 	if characters.is_empty():
 		_load_builtin_placeholders()
+	_fill_blank_identities_from_resource_path()
 	_load_custom_characters()
 	print("CharacterLibrary: %d fighters registered" % characters.size())
 
@@ -71,6 +72,7 @@ func _load_builtin_placeholders() -> void:
 
 func _load_custom_characters() -> void:
 	## Autoload every characters/custom/<folder>/character.tres
+	## id = folder name, folder_path = that folder (always; tres fields ignored).
 	var dir := DirAccess.open(CUSTOM_ROOT)
 	if dir == null:
 		print("CharacterLibrary: no custom folder at %s (create it to drop student fighters)" % CUSTOM_ROOT)
@@ -83,7 +85,8 @@ func _load_custom_characters() -> void:
 			continue
 		if str(folder_name) == "_template":
 			continue
-		var tres_path := "%s/%s/character.tres" % [CUSTOM_ROOT, folder_name]
+		var folder_path := "%s/%s" % [CUSTOM_ROOT, folder_name]
+		var tres_path := "%s/character.tres" % folder_path
 		if not ResourceLoader.exists(tres_path) and not FileAccess.file_exists(tres_path):
 			push_warning("CharacterLibrary: skip %s (missing character.tres)" % folder_name)
 			continue
@@ -91,22 +94,36 @@ func _load_custom_characters() -> void:
 		if res == null:
 			push_warning("CharacterLibrary: failed to load %s" % tres_path)
 			continue
-		var cid := str(res.get("id"))
+		var cid := str(folder_name)
 		if cid.is_empty() or cid == "_template":
-			push_warning("CharacterLibrary: skip %s (invalid id)" % tres_path)
+			push_warning("CharacterLibrary: skip %s (invalid folder name)" % tres_path)
 			continue
 		if _has_id(cid):
 			push_warning("CharacterLibrary: skip duplicate id '%s'" % cid)
 			continue
-		# Keep folder_path aligned with the drop-in location when blank.
-		var folder_path := "%s/%s" % [CUSTOM_ROOT, folder_name]
-		if str(res.get("folder_path")).is_empty():
-			res.set("folder_path", folder_path)
+		res.set("id", cid)
+		res.set("folder_path", folder_path)
 		characters.append(res)
 		added += 1
 	if added > 0:
 		print("CharacterLibrary: autoloaded %d custom fighter(s) from %s" % [added, CUSTOM_ROOT])
 		library_changed.emit()
+
+
+func _fill_blank_identities_from_resource_path() -> void:
+	## Built-ins: if id/folder_path blank, derive from character.tres location.
+	for entry in characters:
+		if entry == null:
+			continue
+		var res_path := str(entry.resource_path)
+		if res_path.is_empty():
+			continue
+		var folder := res_path.get_base_dir()
+		var folder_name := folder.get_file()
+		if str(entry.get("folder_path")).is_empty():
+			entry.set("folder_path", folder)
+		if str(entry.get("id")).is_empty():
+			entry.set("id", folder_name)
 
 
 func _has_id(character_id: String) -> bool:
