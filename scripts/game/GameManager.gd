@@ -57,9 +57,41 @@ func ensure_default_selections() -> void:
 	var count: int = int(lib.call("get_count"))
 	if count <= 0:
 		return
+	var used_ids: Dictionary = {}
+	for i in range(4):
+		if active_players[i] and selected_characters[i] != null:
+			used_ids[str(selected_characters[i].get("id"))] = true
 	for i in range(4):
 		if active_players[i] and selected_characters[i] == null:
-			selected_characters[i] = lib.call("get_at", i)
+			for j in range(count):
+				var data: Resource = lib.call("get_at", j)
+				var cid := str(data.get("id"))
+				if used_ids.has(cid):
+					continue
+				selected_characters[i] = data
+				used_ids[cid] = true
+				break
+			if selected_characters[i] == null:
+				selected_characters[i] = lib.call("get_at", i)
+
+
+func pick_unique_random_character() -> Resource:
+	## Random CharacterData not already held by an active player.
+	var lib: Node = get_node_or_null("/root/CharacterLibrary")
+	if lib == null:
+		return null
+	var used_ids: Dictionary = {}
+	for i in range(4):
+		if active_players[i] and selected_characters[i] != null:
+			used_ids[str(selected_characters[i].get("id"))] = true
+	var free: Array = []
+	for data in lib.call("get_all"):
+		var cid := str(data.get("id"))
+		if not used_ids.has(cid):
+			free.append(data)
+	if free.is_empty():
+		return lib.call("get_at", 0)
+	return free[randi() % free.size()]
 
 
 func start_battle(seed_value: int = -1) -> void:

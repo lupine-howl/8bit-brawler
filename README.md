@@ -30,7 +30,7 @@ Full notes: [docs/INPUT.md](docs/INPUT.md). Bindings are created by autoload `In
 
 ### Start → Battle
 
-1. Press any action to **join**, Left/Right to pick, Jump to **ready**. The first ready starts a **20s** timer — anyone not ready sits out.
+1. Press any action to **join**, Left/Right to pick, Jump to **ready**. The first ready starts a **20s** timer (or start early when all 4 are ready). Avatars are unique; anyone not ready sits out. In battle, sit-outs can press **Jump** to late-join.
 2. Battle spawns only ready players (spread around the arena).
    - Top: compact HP bars + stock pips
    - Wrap left/right · fall off bottom = lose a stock
@@ -56,7 +56,7 @@ Start at **[AGENTS.md](AGENTS.md)**. Do not skip `docs/STATUS.md` and `docs/SLIC
 ## V1 snapshot
 
 - 4 players: 2× keyboard, 2× gamepad
-- Procedural one-screen block arenas (brown/green/white platforms, red hazards, pink springs, slate movers, ochre ladders)
+- Procedural one-screen block arenas (1-high brown platforms, mountains/ladders for access, red hazards, pink springs, slate movers)
 - Square placeholders with full moveset (move, jump, melee, shoot)
 - Power-ups: speed, bullets, jump (~30s)
 - Character library + start screen selection (scaffold → playable across M3)

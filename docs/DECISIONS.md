@@ -4,9 +4,15 @@ Add newest entries at the top. Keep each entry short. Agents must not reverse a 
 
 ---
 
+## 2026-07-28 — Accessible arenas, unique avatars, late join
+
+- **Decision:** Static platforms are **1-tile-high brown** blocks (no green layer). Generator always adds randomized side **mountain/hill** and/or **tall ladder** vertical access, then ensures every floating shelf has a path (ladder, spring, steps, or normal jump). Some shelves may require a spring or jump buff. Select timer: first ready starts **20s**; match starts when the timer ends or all **4** seats are ready (not when only the joined subset is ready). Mid-match, an inactive player can **Jump** to late-join with a **random unused** avatar. Title screen + late join enforce **unique** character picks.
+- **Why:** Playtests showed unreachable shelves, duplicate avatars, and the “all joined ready” rule ending select as soon as a solo player readied.
+- **Implications:** Sit-outs still work; late joiners appear at a spawn point with full stocks.
+
 ## 2026-07-28 — Arena wrap / pit KO / select timer
 
-- **Decision:** Players **wrap** left↔right. Falling below the screen (`y > 188`) is an **instant stock loss**. Static platforms render **green top / brown underside**. Springs are short wide pink pads. Start screen: first ready starts a **20s** timer; only ready players enter the match.
+- **Decision:** Players **wrap** left↔right. Falling below the screen (`y > 188`) is an **instant stock loss**. Springs are short wide pink pads. Start screen: first ready starts a **20s** timer; only ready players enter the match. *(Platform paint superseded: 1-high brown — see “Accessible arenas” above.)*
 - **HUD:** Compact colored HP bars + stock pips in one top row (no instructional header text).
 
 ## 2026-07-28 — CharacterLibrary autoload + StartScreen main scene

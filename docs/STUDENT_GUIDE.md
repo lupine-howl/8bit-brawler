@@ -56,4 +56,4 @@ Open the player scene / `PlayerController` and use the Inspector `@export` value
 | Ready toggle | Jump |
 | Start early | Enter / Shoot (after someone is ready) |
 
-First ready player starts a **20 second** timer. When it ends (or everyone who joined is ready), the match begins with **only ready players**.
+First ready player starts a **20 second** timer. When it ends (or all four seats are ready), the match begins with **only ready players**. Fighters must be unique. During a match, an inactive player can press **Jump** to join with a random unused avatar.
