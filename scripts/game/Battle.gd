@@ -205,9 +205,13 @@ func _smoke_test_projectile(player: Node) -> void:
 func _smoke_test_powerup(player: Node) -> void:
 	player.call("apply_buff", &"speed", 30.0)
 	assert(str(player.call("active_buff_codes")).contains("S"))
-	player.call("apply_buff", &"speed", 30.0)
-	assert(str(player.call("active_buff_codes")).contains("S"))
-	# Clear so a leftover cyan speed tint cannot leak into the real match.
+	player.call("apply_buff", &"invincible", 30.0)
+	assert(str(player.call("active_buff_codes")).contains("I"))
+	player.call("apply_buff", &"antigrav", 10.0)
+	assert(str(player.call("active_buff_codes")).contains("G"))
+	player.call("apply_buff", &"autofire", 5.0)
+	assert(str(player.call("active_buff_codes")).contains("F"))
+	# Clear so leftover tints/buffs cannot leak into the real match.
 	if player.has_method("reset_for_match"):
 		player.call("reset_for_match")
 	var gm: Node = get_node_or_null("/root/GameManager")

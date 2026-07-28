@@ -34,6 +34,9 @@ signal buffs_changed
 @export var jump_buff_mult: float = 1.35
 @export var bullet_buff_mult: float = 1.5
 @export var buff_duration_seconds: float = 30.0
+@export var antigrav_fly_speed: float = 80.0
+@export var antigrav_lift_impulse: float = -70.0
+@export var autofire_cooldown: float = 0.1
 
 @export_group("Visual")
 @export var player_color: Color = Color(0.91, 0.38, 0.29, 1.0)
@@ -62,10 +65,13 @@ var _climbing: bool = false
 var _dying: bool = false
 var _death_tween: Tween = null
 
-# Buff timers (seconds remaining). Wired for power-ups in later slices.
+# Buff timers (seconds remaining).
 var _speed_buff_left: float = 0.0
 var _jump_buff_left: float = 0.0
 var _bullet_buff_left: float = 0.0
+var _invuln_buff_left: float = 0.0
+var _antigrav_buff_left: float = 0.0
+var _autofire_buff_left: float = 0.0
 
 
 func _ready() -> void:
@@ -86,6 +92,13 @@ func _physics_process(delta: float) -> void:
 	_refresh_buff_presentation(buffs_before)
 	if _dying or not _controls_enabled or bool(health.get("is_eliminated")):
 		velocity = Vector2.ZERO
+		return
+	if _antigrav_buff_left > 0.0:
+		_climbing = false
+		_handle_antigrav_move(delta)
+		_handle_combat()
+		move_and_slide()
+		_update_visual_state()
 		return
 	_update_climbing_state()
 	if _climbing:
@@ -112,6 +125,9 @@ func _tick_timers(delta: float) -> void:
 	_speed_buff_left = maxf(_speed_buff_left - delta, 0.0)
 	_jump_buff_left = maxf(_jump_buff_left - delta, 0.0)
 	_bullet_buff_left = maxf(_bullet_buff_left - delta, 0.0)
+	_invuln_buff_left = maxf(_invuln_buff_left - delta, 0.0)
+	_antigrav_buff_left = maxf(_antigrav_buff_left - delta, 0.0)
+	_autofire_buff_left = maxf(_autofire_buff_left - delta, 0.0)
 	_hurt_invuln_left = maxf(_hurt_invuln_left - delta, 0.0)
 
 
@@ -200,6 +216,16 @@ func _handle_ladder_move(delta: float) -> void:
 		velocity = velocity.move_toward(Vector2.ZERO, 600.0 * delta)
 
 
+func _handle_antigrav_move(delta: float) -> void:
+	## No gravity; Up/Down fly, Left/Right still need run unlock.
+	_handle_horizontal(delta)
+	var fly_axis := Input.get_axis(_action("up"), _action("down"))
+	if absf(fly_axis) > 0.1:
+		velocity.y = fly_axis * antigrav_fly_speed
+	else:
+		velocity.y = move_toward(velocity.y, 0.0, antigrav_fly_speed * 4.0 * delta)
+
+
 func _handle_combat() -> void:
 	if Input.is_action_just_pressed(_action("melee")) and _melee_cd_left <= 0.0:
 		if ability_set.can(&"melee"):
@@ -211,9 +237,14 @@ func _handle_combat() -> void:
 			melee_hitbox.call("configure", self, melee_damage, melee_range, facing)
 			melee_hitbox.call("strike")
 
-	if Input.is_action_just_pressed(_action("shoot")) and _shoot_cd_left <= 0.0:
+	# Autofire sprays while the buff is active; otherwise one shot per press.
+	var wants_shoot := _autofire_buff_left > 0.0 or Input.is_action_just_pressed(_action("shoot"))
+	if wants_shoot and _shoot_cd_left <= 0.0:
 		if ability_set.can(&"shoot"):
-			_shoot_cd_left = shoot_cooldown / _bullet_multiplier()
+			var cd := shoot_cooldown / _bullet_multiplier()
+			if _autofire_buff_left > 0.0:
+				cd = minf(cd, autofire_cooldown)
+			_shoot_cd_left = cd
 			if visual.has_method("play_oneshot"):
 				visual.call("play_oneshot", &"shoot")
 			else:
@@ -274,6 +305,14 @@ func apply_buff(buff_type: StringName, duration: float = -1.0) -> void:
 			_jump_buff_left = seconds
 		&"bullets":
 			_bullet_buff_left = seconds
+		&"invincible":
+			_invuln_buff_left = seconds
+		&"antigrav":
+			_antigrav_buff_left = seconds
+			_climbing = false
+			velocity.y = minf(velocity.y, antigrav_lift_impulse)
+		&"autofire":
+			_autofire_buff_left = seconds
 		_:
 			return
 	_update_buff_visual()
@@ -288,6 +327,12 @@ func active_buff_codes() -> String:
 		codes += "J"
 	if _bullet_buff_left > 0.0:
 		codes += "B"
+	if _invuln_buff_left > 0.0:
+		codes += "I"
+	if _antigrav_buff_left > 0.0:
+		codes += "G"
+	if _autofire_buff_left > 0.0:
+		codes += "F"
 	return codes
 
 
@@ -299,17 +344,27 @@ func _refresh_buff_presentation(buffs_before: String) -> void:
 
 
 func _update_buff_visual() -> void:
-	visual.call(
-		"set_buff_tint",
-		_speed_buff_left > 0.0,
-		_jump_buff_left > 0.0,
-		_bullet_buff_left > 0.0,
-	)
+	if visual.has_method("apply_buff_visuals"):
+		visual.call("apply_buff_visuals", {
+			"speed": _speed_buff_left > 0.0,
+			"jump": _jump_buff_left > 0.0,
+			"bullets": _bullet_buff_left > 0.0,
+			"invincible": _invuln_buff_left > 0.0,
+			"antigrav": _antigrav_buff_left > 0.0,
+			"autofire": _autofire_buff_left > 0.0,
+		})
+	else:
+		visual.call(
+			"set_buff_tint",
+			_speed_buff_left > 0.0,
+			_jump_buff_left > 0.0,
+			_bullet_buff_left > 0.0,
+		)
 
 
 ## Central damage entry (hazards, melee, future bullets).
 func take_damage(amount: float, from_global: Vector2 = Vector2.ZERO) -> void:
-	if amount <= 0.0 or _hurt_invuln_left > 0.0 or _dying:
+	if amount <= 0.0 or _hurt_invuln_left > 0.0 or _invuln_buff_left > 0.0 or _dying:
 		return
 	if bool(health.get("is_eliminated")):
 		return
@@ -398,6 +453,9 @@ func reset_for_match() -> void:
 	_speed_buff_left = 0.0
 	_jump_buff_left = 0.0
 	_bullet_buff_left = 0.0
+	_invuln_buff_left = 0.0
+	_antigrav_buff_left = 0.0
+	_autofire_buff_left = 0.0
 	_update_buff_visual()
 	buffs_changed.emit()
 	health.call("reset_match")

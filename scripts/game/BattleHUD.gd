@@ -8,6 +8,7 @@ const BAR_H := 5.0
 var _players: Array = []
 var _bar_fills: Dictionary = {} # player_index -> ColorRect
 var _stock_rows: Dictionary = {} # player_index -> HBoxContainer
+var _buff_labels: Dictionary = {} # player_index -> Label
 var _root: HBoxContainer
 
 
@@ -71,6 +72,7 @@ func _rebuild_slots() -> void:
 		child.queue_free()
 	_bar_fills.clear()
 	_stock_rows.clear()
+	_buff_labels.clear()
 	for player in _players:
 		var idx: int = int(player.get("player_index"))
 		var color: Color = player.get("player_color")
@@ -85,11 +87,20 @@ func _rebuild_slots() -> void:
 		slot.add_child(tag)
 
 		var label := Label.new()
+		label.name = "Tag"
 		label.text = "P%d" % idx
 		label.position = Vector2(8, 0)
 		label.add_theme_font_size_override("font_size", 8)
 		label.add_theme_color_override("font_color", Color("ece0c7"))
 		slot.add_child(label)
+
+		var buffs := Label.new()
+		buffs.name = "Buffs"
+		buffs.position = Vector2(8, 8)
+		buffs.add_theme_font_size_override("font_size", 6)
+		buffs.add_theme_color_override("font_color", Color("a8e6cf"))
+		slot.add_child(buffs)
+		_buff_labels[idx] = buffs
 
 		var back := ColorRect.new()
 		back.size = Vector2(BAR_W, BAR_H)
@@ -130,6 +141,9 @@ func _refresh() -> void:
 			var ratio: float = 0.0 if bool(health.get("is_eliminated")) else clampf(hp / max_hp, 0.0, 1.0)
 			fill.size = Vector2(BAR_W * ratio, BAR_H)
 			fill.color = player.get("player_color")
+		var buff_label: Label = _buff_labels.get(idx)
+		if buff_label and player.has_method("active_buff_codes"):
+			buff_label.text = str(player.call("active_buff_codes"))
 		var stock_row: HBoxContainer = _stock_rows.get(idx)
 		if stock_row:
 			for child in stock_row.get_children():

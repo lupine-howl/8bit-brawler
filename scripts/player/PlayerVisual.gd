@@ -20,6 +20,8 @@ var _move_facing: int = 1
 ## One-shot attack/hurt anim that locomotion must not interrupt.
 var _oneshot_anim: StringName = &""
 var _oneshot_left: float = 0.0
+var _buff_state: Dictionary = {}
+var _invuln_ring: Polygon2D
 
 
 func _ready() -> void:
@@ -29,6 +31,7 @@ func _ready() -> void:
 		_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		if not _sprite.animation_finished.is_connected(_on_animation_finished):
 			_sprite.animation_finished.connect(_on_animation_finished)
+	_ensure_invuln_ring()
 	apply_square()
 
 
@@ -37,6 +40,7 @@ func _process(delta: float) -> void:
 		_oneshot_left = maxf(_oneshot_left - delta, 0.0)
 		if _oneshot_left <= 0.0:
 			_oneshot_anim = &""
+	_update_invuln_indicator(delta)
 
 
 func set_color(new_color: Color) -> void:
@@ -72,11 +76,29 @@ func apply_character_data(data: Resource) -> void:
 
 
 func set_buff_tint(speed_on: bool, jump_on: bool, bullets_on: bool) -> void:
-	if not (speed_on or jump_on or bullets_on):
+	## Backward-compatible wrapper.
+	apply_buff_visuals({
+		"speed": speed_on,
+		"jump": jump_on,
+		"bullets": bullets_on,
+	})
+
+
+func apply_buff_visuals(state: Dictionary) -> void:
+	_buff_state = state.duplicate()
+	var speed_on := bool(state.get("speed", false))
+	var jump_on := bool(state.get("jump", false))
+	var bullets_on := bool(state.get("bullets", false))
+	var invuln_on := bool(state.get("invincible", false))
+	var antigrav_on := bool(state.get("antigrav", false))
+	var autofire_on := bool(state.get("autofire", false))
+	var any_tint := speed_on or jump_on or bullets_on or antigrav_on or autofire_on
+	if not any_tint and not invuln_on:
 		if _using_sprites and _sprite:
 			_sprite.modulate = _base_modulate
 		elif _polygon:
 			_polygon.color = color
+		_set_invuln_ring_visible(false)
 		return
 	if _using_sprites and _sprite:
 		var tint := _base_modulate
@@ -84,20 +106,23 @@ func set_buff_tint(speed_on: bool, jump_on: bool, bullets_on: bool) -> void:
 			tint = tint.lerp(Color("4ac8e8"), 0.45)
 		if jump_on:
 			tint = tint.lerp(Color("e8c84a"), 0.35)
-		if bullets_on:
+		if bullets_on or autofire_on:
 			tint = tint.lerp(Color("e88a4a"), 0.35)
+		if antigrav_on:
+			tint = tint.lerp(Color("a8e6cf"), 0.4)
 		_sprite.modulate = tint
-		return
-	if _polygon == null:
-		return
-	var poly_tint := color
-	if speed_on:
-		poly_tint = poly_tint.lerp(Color("4ac8e8"), 0.55)
-	if jump_on:
-		poly_tint = poly_tint.lerp(Color("e8c84a"), 0.45)
-	if bullets_on:
-		poly_tint = poly_tint.lerp(Color("e88a4a"), 0.45)
-	_polygon.color = poly_tint
+	elif _polygon:
+		var poly_tint := color
+		if speed_on:
+			poly_tint = poly_tint.lerp(Color("4ac8e8"), 0.55)
+		if jump_on:
+			poly_tint = poly_tint.lerp(Color("e8c84a"), 0.45)
+		if bullets_on or autofire_on:
+			poly_tint = poly_tint.lerp(Color("e88a4a"), 0.45)
+		if antigrav_on:
+			poly_tint = poly_tint.lerp(Color("a8e6cf"), 0.5)
+		_polygon.color = poly_tint
+	_set_invuln_ring_visible(invuln_on)
 
 
 func apply_square() -> void:
@@ -230,3 +255,43 @@ func _apply_flip() -> void:
 		return
 	var face_right := _move_facing >= 0
 	_sprite.flip_h = face_right != _art_faces_right
+
+
+func _ensure_invuln_ring() -> void:
+	if _invuln_ring != null and is_instance_valid(_invuln_ring):
+		return
+	_invuln_ring = Polygon2D.new()
+	_invuln_ring.name = "InvulnRing"
+	_invuln_ring.z_index = -1
+	_invuln_ring.visible = false
+	var pts: PackedVector2Array = PackedVector2Array()
+	var radius := 10.0
+	for i in range(12):
+		var a := TAU * float(i) / 12.0
+		pts.append(Vector2(cos(a), sin(a)) * radius)
+	_invuln_ring.polygon = pts
+	_invuln_ring.color = Color(0.95, 0.9, 0.45, 0.35)
+	add_child(_invuln_ring)
+
+
+func _set_invuln_ring_visible(on: bool) -> void:
+	_ensure_invuln_ring()
+	_invuln_ring.visible = on
+	if on:
+		_invuln_ring.position = Vector2(0.0, _y_offset)
+
+
+func _update_invuln_indicator(_delta: float) -> void:
+	if not bool(_buff_state.get("invincible", false)):
+		return
+	_ensure_invuln_ring()
+	var pulse := 0.5 + 0.5 * absf(sin(float(Time.get_ticks_msec()) * 0.01))
+	_invuln_ring.color = Color(0.98, 0.92, 0.4, 0.2 + 0.35 * pulse)
+	_invuln_ring.scale = Vector2.ONE * (0.9 + 0.15 * pulse)
+	# Soft gold pulse over the fighter art as well.
+	var gold := Color(1.0, 0.95, 0.55, 1.0)
+	if _using_sprites and _sprite:
+		var base := _sprite.modulate
+		_sprite.modulate = base.lerp(gold, 0.25 + 0.35 * pulse)
+	elif _polygon:
+		_polygon.color = color.lerp(gold, 0.25 + 0.35 * pulse)

@@ -4,6 +4,11 @@ Add newest entries at the top. Keep each entry short. Agents must not reverse a 
 
 ---
 
+## 2026-07-28 — Extra power-ups: invincible / antigrav / autofire
+
+- **Decision:** Add pickups `I` invincible (30s, gold pulse ring), `G` antigrav (10s, lift then Up/Down fly, no gravity), `F` autofire (5s, continuous rapid shots). Per-type default durations live on `PowerUp.DEFAULT_DURATIONS`.
+- **Why:** More classroom toy moments without new systems; reuses existing buff timers + visual tint path.
+
 ## 2026-07-28 — Battle smoke tests are headless-only
 
 - **Decision:** Projectile / power-up / mining / sprite / damage smokes in `Battle.gd` run only when `DisplayServer` is headless. Power-up smoke clears buffs afterward.
