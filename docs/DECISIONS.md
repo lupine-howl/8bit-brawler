@@ -4,6 +4,12 @@ Add newest entries at the top. Keep each entry short. Agents must not reverse a 
 
 ---
 
+## 2026-07-28 — InputMap via InputMapSetup autoload
+
+- **Decision:** Bind `p1_*`…`p4_*` in code (`scripts/game/InputMapSetup.gd` autoload), not only in `project.godot` `[input]` blobs.
+- **Why:** Easier for agents/students to read and tweak; avoids fragile serialized InputEvent entries.
+- **Defaults:** P1 WASD/Space/J/K; P2 arrows/Enter/,/.; P3/P4 gamepads 0/1 with A/X/B + D-pad/stick.
+
 ## 2026-07-28 — Viewport is 320×180 with integer scale
 
 - **Decision:** Base viewport **320×180**, window override 1280×720, stretch mode `viewport` + aspect `keep` + scale_mode `integer`, canvas texture filter **Nearest**.

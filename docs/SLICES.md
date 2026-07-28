@@ -38,15 +38,16 @@ Update this file when you start/finish a slice.
 - **verify:** Open in Godot 4.3 → F5 shows Boot title on dark navy 320×180 (integer-scaled). Headless: `godot --headless --path . --quit-after 2`
 
 ### slice-02 — Input map for 4 players
-- **status:** `todo`
+- **status:** `done`
 - **needs:** slice-01
 - **goal:** P1–P2 keyboard and P3–P4 gamepad actions exist with documented defaults.
 - **acceptance:**
-  - [ ] Prefixed actions `p1_*` … `p4_*` for move/jump/melee/shoot
-  - [ ] Defaults match PRODUCT_SPEC device split
-  - [ ] README or docs table lists bindings
+  - [x] Prefixed actions `p1_*` … `p4_*` for move/jump/melee/shoot
+  - [x] Defaults match PRODUCT_SPEC device split
+  - [x] README or docs table lists bindings
 - **touch:** `project.godot` and/or `InputMapSetup.gd`
 - **risk:** low
+- **verify:** Boot logs `InputMap OK: 28 player actions bound`. See `docs/INPUT.md`.
 
 ### slice-03 — Placeholder player controller
 - **status:** `todo`

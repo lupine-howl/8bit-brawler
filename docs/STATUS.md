@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-07-28  
 **Current milestone:** M1 — Playable squares on a procedural arena  
-**Next slice:** `slice-02` — Input map for 4 players  
+**Next slice:** `slice-03` — Placeholder player controller  
 **Active engine project:** Godot 4.3 (`project.godot`, main scene `scenes/Boot.tscn`)
 
 ## Snapshot
@@ -11,7 +11,7 @@
 |------|--------|
 | Agent docs / workflow | Done (M0) |
 | Godot project | Done — 320×180 pixel bootstrap |
-| 4-player input | Not started |
+| 4-player input | Done — `InputMapSetup` autoload (P1/P2 keys, P3/P4 pads) |
 | Placeholder players | Not started |
 | Procedural arena | Not started |
 | Combat | Not started |
@@ -23,6 +23,7 @@
 
 ## Recently completed
 
+- `slice-02`: Prefixed `p1_*`…`p4_*` actions + `docs/INPUT.md` / README table
 - `slice-01`: Godot 4.3 project with Boot scene, nearest filter, integer viewport stretch
 - `slice-00`: Agent-readable docs + slice workflow
 
@@ -32,4 +33,4 @@
 
 ## Playtest notes
 
-- Headless Godot 4.3 load of this project should print boot OK and exit cleanly.
+- Headless boot should print `InputMap OK: 28 player actions bound` then boot OK.

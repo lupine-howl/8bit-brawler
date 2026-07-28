@@ -16,6 +16,10 @@ run/main_scene="res://scenes/Boot.tscn"
 config/features=PackedStringArray("4.3", "Forward Plus")
 config/icon="res://icon.svg"
 
+[autoload]
+
+InputMapSetup="*res://scripts/game/InputMapSetup.gd"
+
 [display]
 
 window/size/viewport_width=320
