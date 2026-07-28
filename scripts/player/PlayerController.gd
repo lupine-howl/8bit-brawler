@@ -46,6 +46,7 @@ var _coyote_left: float = 0.0
 var _jump_buffer_left: float = 0.0
 var _melee_cd_left: float = 0.0
 var _shoot_cd_left: float = 0.0
+var _hurt_invuln_left: float = 0.0
 
 # Buff timers (seconds remaining). Wired for power-ups in later slices.
 var _speed_buff_left: float = 0.0
@@ -75,6 +76,7 @@ func _tick_timers(delta: float) -> void:
 	_speed_buff_left = maxf(_speed_buff_left - delta, 0.0)
 	_jump_buff_left = maxf(_jump_buff_left - delta, 0.0)
 	_bullet_buff_left = maxf(_bullet_buff_left - delta, 0.0)
+	_hurt_invuln_left = maxf(_hurt_invuln_left - delta, 0.0)
 
 
 func _apply_gravity(delta: float) -> void:
@@ -162,3 +164,24 @@ func apply_buff(buff_type: StringName, duration: float = -1.0) -> void:
 			_jump_buff_left = seconds
 		&"bullets":
 			_bullet_buff_left = seconds
+
+
+## Hazard / combat entry point. HP deduction arrives in slice-06; knockback works now.
+func take_damage(amount: float, from_global: Vector2 = Vector2.ZERO) -> void:
+	if amount <= 0.0 or _hurt_invuln_left > 0.0:
+		return
+	_hurt_invuln_left = 0.45
+	visual.play(&"hurt")
+	var push_dir := 1
+	if from_global != Vector2.ZERO:
+		push_dir = 1 if global_position.x >= from_global.x else -1
+	velocity.x = knockback_force * push_dir
+	velocity.y = minf(velocity.y, jump_velocity * 0.35)
+
+
+## Pink springboards call this with a negative impulse.
+func apply_spring(impulse_y: float) -> void:
+	velocity.y = impulse_y
+	_coyote_left = 0.0
+	_jump_buffer_left = 0.0
+	visual.play(&"jump")

@@ -28,9 +28,9 @@ Pixel settings already in the project:
 
 Full notes: [docs/INPUT.md](docs/INPUT.md). Bindings are created by autoload `InputMapSetup`.
 
-### Battle test arena (slice-04)
+### Battle arena (slice-05)
 
-F5 loads four colored squares (red / cyan / yellow / green) on a brown floor with one green platform. Tweak feel on each `Players/PlayerN` Inspector export group.
+F5 loads four colored squares on a **procedural** one-screen arena (brown/green/white platforms, red hazards, pink springs). Bottom HUD shows the seed; **F1** builds a new layout. Set `arena_seed` on the `Battle` node (≥ 0) for a reproducible class demo.
 
 ## For humans
 
