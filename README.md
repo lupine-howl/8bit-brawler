@@ -8,7 +8,7 @@ Local 4-player 8-bit brawler for a school project: procedural single-screen aren
 
 1. Install [Godot 4.3+](https://godotengine.org/download) (standard build, not .NET).
 2. Open Godot → **Import** → select this repo’s `project.godot`.
-3. Press **F5** (or Play). The main scene is `scenes/PlayerSandbox.tscn` (one square on a floor).
+3. Press **F5** (or Play). The main scene is `scenes/Battle.tscn` (four squares on a test arena).
 
 Pixel settings already in the project:
 
@@ -23,14 +23,14 @@ Pixel settings already in the project:
 |--------|--------|------|------|-------|-------|
 | P1 | Keyboard | WASD | Space | J | K |
 | P2 | Keyboard | Arrows | Enter | `,` | `.` |
-| P3 | Gamepad 0 | D-pad / left stick | A | X | B |
-| P4 | Gamepad 1 | D-pad / left stick | A | X | B |
+| P3 | Gamepad 0 **or** TFGH | A / **R** | X / **C** | B / **V** |
+| P4 | Gamepad 1 **or** UIO; | A / **P** | X / **[** | B / **]** |
 
 Full notes: [docs/INPUT.md](docs/INPUT.md). Bindings are created by autoload `InputMapSetup`.
 
-### Player sandbox (slice-03)
+### Battle test arena (slice-04)
 
-F5 loads a brown floor and a red P1 square. Tweaks live on the `Player` node Inspector exports (`move_speed`, `jump_velocity`, coyote time, combat knobs, buff multipliers, …).
+F5 loads four colored squares (red / cyan / yellow / green) on a brown floor with one green platform. Tweak feel on each `Players/PlayerN` Inspector export group.
 
 ## For humans
 

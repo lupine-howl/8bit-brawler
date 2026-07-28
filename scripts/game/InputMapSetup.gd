@@ -1,6 +1,8 @@
 extends Node
 ## Registers prefixed input actions for four local players.
-## P1/P2 = keyboard, P3/P4 = gamepads (devices 0 and 1).
+## Primary: P1/P2 keyboard, P3/P4 gamepads (devices 0 and 1).
+## Also binds unique keyboard fallbacks for P3/P4 so a class can
+## test without controllers (see docs/INPUT.md).
 ##
 ## Action names: p{n}_left, p{n}_right, p{n}_up, p{n}_down,
 ##               p{n}_jump, p{n}_melee, p{n}_shoot
@@ -28,8 +30,10 @@ func _setup_all_players() -> void:
 				_bind_p2_keyboard()
 			3:
 				_bind_gamepad(3, 0)
+				_bind_p3_keyboard_fallback()
 			4:
 				_bind_gamepad(4, 1)
+				_bind_p4_keyboard_fallback()
 
 
 func _ensure_actions(player_index: int) -> void:
@@ -80,6 +84,28 @@ func _bind_gamepad(player_index: int, device: int) -> void:
 	_add_joy_button(player_index, "jump", device, JOY_BUTTON_A)
 	_add_joy_button(player_index, "melee", device, JOY_BUTTON_X)
 	_add_joy_button(player_index, "shoot", device, JOY_BUTTON_B)
+
+
+func _bind_p3_keyboard_fallback() -> void:
+	# Unique keys (no overlap with P1/P2): TFGH + R/C/V
+	_add_key(3, "left", KEY_F)
+	_add_key(3, "right", KEY_H)
+	_add_key(3, "up", KEY_T)
+	_add_key(3, "down", KEY_G)
+	_add_key(3, "jump", KEY_R)
+	_add_key(3, "melee", KEY_C)
+	_add_key(3, "shoot", KEY_V)
+
+
+func _bind_p4_keyboard_fallback() -> void:
+	# Unique keys: I/P/;/' cluster + [/]//-/=
+	_add_key(4, "left", KEY_U)
+	_add_key(4, "right", KEY_O)
+	_add_key(4, "up", KEY_I)
+	_add_key(4, "down", KEY_SEMICOLON)
+	_add_key(4, "jump", KEY_P)
+	_add_key(4, "melee", KEY_BRACKETLEFT)
+	_add_key(4, "shoot", KEY_BRACKETRIGHT)
 
 
 func _add_key(player_index: int, suffix: String, physical_keycode: Key) -> void:
