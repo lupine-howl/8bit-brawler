@@ -7,6 +7,7 @@ extends Node2D
 @onready var _level_generator: Node2D = $LevelGenerator
 @onready var _players_root: Node2D = $Players
 @onready var _projectiles: Node2D = $Projectiles
+@onready var _powerup_spawner: Node2D = $PowerUpSpawner
 @onready var _seed_label: Label = $HUD/SeedLabel
 @onready var _hud: CanvasLayer = $HUD
 
@@ -15,6 +16,7 @@ func _ready() -> void:
 	_build_arena_and_place_players()
 	_hud.call("bind_players", _players_root.get_children())
 	_smoke_test_projectile()
+	_smoke_test_powerup()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -43,10 +45,13 @@ func _build_arena_and_place_players() -> void:
 		assert(int(player.get("player_index")) == i + 1)
 		assert(player.get_node_or_null("Health") != null)
 		assert(player.get_node_or_null("MeleeHitbox") != null)
+	_powerup_spawner.set("level_generator", _level_generator)
+	_powerup_spawner.call("clear_pickups")
+	_powerup_spawner.call("start_spawning")
 	_smoke_test_damage(players[0])
 	var used_seed: int = int(_level_generator.get("last_seed_used"))
 	_seed_label.text = "seed %d  (F1 new)" % used_seed
-	print("Battle OK: 4 players on procedural arena seed=%d (melee+projectiles ready)" % used_seed)
+	print("Battle OK: 4 players seed=%d (combat+powerups ready)" % used_seed)
 
 
 func _smoke_test_damage(player: Node) -> void:
@@ -55,7 +60,6 @@ func _smoke_test_damage(player: Node) -> void:
 	player.call("take_damage", 1.0, player.global_position + Vector2(-8, 0))
 	var after: float = float(health.get("current_health"))
 	assert(after == before - 1.0)
-	# Restore match state after assert hit.
 	player.call("reset_for_match")
 	player.global_position = player.get("respawn_position")
 
@@ -64,7 +68,15 @@ func _smoke_test_projectile() -> void:
 	var player: Node = _players_root.get_child(0)
 	player.call("_spawn_projectile")
 	assert(_projectiles.get_child_count() >= 1)
-	# Clean up the smoke bullet so the match starts empty.
 	for child in _projectiles.get_children():
 		child.queue_free()
 	print("Projectile smoke OK")
+
+
+func _smoke_test_powerup() -> void:
+	var player: Node = _players_root.get_child(0)
+	player.call("apply_buff", &"speed", 30.0)
+	assert(str(player.call("active_buff_codes")).contains("S"))
+	player.call("apply_buff", &"speed", 30.0) # refresh
+	assert(str(player.call("active_buff_codes")).contains("S"))
+	print("PowerUp smoke OK")

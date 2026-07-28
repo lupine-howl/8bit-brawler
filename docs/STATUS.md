@@ -1,8 +1,8 @@
 # Status
 
 **Last updated:** 2026-07-28  
-**Current milestone:** M2 — Combat + power-ups  
-**Next slice:** `slice-08` — Power-up spawner  
+**Current milestone:** M2 complete → next **M3 Library + start screen**  
+**Next slice:** `slice-09` — CharacterData + CharacterLibrary  
 **Active engine project:** Godot 4.3 — `scenes/Battle.tscn`
 
 ## Snapshot
@@ -14,8 +14,8 @@
 | 4-player input | Done |
 | Placeholder players | Done |
 | Procedural arena | Done |
-| Combat | HP/stocks, melee, **projectiles** |
-| Power-ups | Buff timers API only (spawner next) |
+| Combat | HP/stocks, melee, projectiles |
+| Power-ups | Done — S/J/B spawner, 30s refresh, tint + HUD |
 | Character library | Not started |
 | Start screen | Not started |
 | Student template | Stub guide only |
@@ -23,15 +23,16 @@
 
 ## Recently completed
 
-- `slice-07`: Projectile scene + shoot spawn path
-- `slice-06`: Health, melee, life HUD
-- `slice-05`…`slice-00`: prior work
+- `slice-08`: PowerUp + PowerUpSpawner, buff tint/HUD
+- `slice-07`: projectiles (included if merging to main from this stack)
+- `slice-06`…`slice-00`: prior work
 
 ## Blockers
 
-- None (note: `slice-07` PR targets / stacks on `slice-06` if #7 not merged yet)
+- None
 
 ## Playtest notes
 
-- Shoot: P1 `K`, P2 `.`, P3 `V`, P4 `]` (or pad B)
-- Bullets use player color; hit → `take_damage`; miss → lifetime/off-screen despawn
+- Colored cubes: **S** speed, **J** jump, **B** bullets
+- Duration 30s; same pickup again refreshes
+- Active buffs tint the square and append `S`/`J`/`B` on the life HUD

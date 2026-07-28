@@ -4,6 +4,12 @@ Add newest entries at the top. Keep each entry short. Agents must not reverse a 
 
 ---
 
+## 2026-07-28 — Power-up re-pickup refreshes duration
+
+- **Decision:** Speed / Jump / Bullets pickups last **30s** (exported). Picking up the same type again **refreshes** that timer (no stacking multipliers).
+- **Why:** Simple classroom rule; matches existing `apply_buff` timers.
+- **Feedback:** player square tint + HUD codes `S`/`J`/`B`.
+
 ## 2026-07-28 — Projectiles are Area2D bullets in facing direction
 
 - **Decision:** `scenes/Projectile.tscn` + `Projectile.gd`; players spawn into Battle `Projectiles` node.

@@ -1,9 +1,10 @@
-[gd_scene load_steps=5 format=3 uid="uid://c8bitbattlearena01"]
+[gd_scene load_steps=6 format=3 uid="uid://c8bitbattlearena01"]
 
 [ext_resource type="Script" path="res://scripts/game/Battle.gd" id="1_battle"]
 [ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="2_player"]
 [ext_resource type="Script" path="res://scripts/level/LevelGenerator.gd" id="3_level"]
 [ext_resource type="Script" path="res://scripts/game/BattleHUD.gd" id="4_hud"]
+[ext_resource type="Script" path="res://scripts/powerups/PowerUpSpawner.gd" id="5_spawner"]
 
 [node name="Battle" type="Node2D"]
 script = ExtResource("1_battle")
@@ -41,6 +42,12 @@ player_color = Color(0.42, 0.78, 0.35, 1)
 
 [node name="Projectiles" type="Node2D" parent="."]
 
+[node name="PowerUpSpawner" type="Node2D" parent="."]
+script = ExtResource("5_spawner")
+min_spawn_interval = 6.0
+max_spawn_interval = 12.0
+buff_duration_seconds = 30.0
+
 [node name="HUD" type="CanvasLayer" parent="."]
 script = ExtResource("4_hud")
 
@@ -51,7 +58,7 @@ offset_right = 316.0
 offset_bottom = 18.0
 theme_override_colors/font_color = Color(0.92549, 0.882353, 0.780392, 1)
 theme_override_font_sizes/font_size = 8
-text = "Melee J/,/C/[  Shoot K/./V/]  — red hurts, pink springs"
+text = "Pickups S/J/B = speed/jump/bullets (30s)"
 horizontal_alignment = 1
 
 

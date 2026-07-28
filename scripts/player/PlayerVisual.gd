@@ -19,6 +19,22 @@ func set_color(new_color: Color) -> void:
 		_polygon.color = color
 
 
+func set_buff_tint(speed_on: bool, jump_on: bool, bullets_on: bool) -> void:
+	if _polygon == null:
+		return
+	if not (speed_on or jump_on or bullets_on):
+		_polygon.color = color
+		return
+	var tint := color
+	if speed_on:
+		tint = tint.lerp(Color("4ac8e8"), 0.55)
+	if jump_on:
+		tint = tint.lerp(Color("e8c84a"), 0.45)
+	if bullets_on:
+		tint = tint.lerp(Color("e88a4a"), 0.45)
+	_polygon.color = tint
+
+
 func apply_square() -> void:
 	var half := square_size * 0.5
 	_polygon.polygon = PackedVector2Array([

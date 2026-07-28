@@ -2,6 +2,8 @@ class_name PlayerController
 extends CharacterBody2D
 ## Exported square fighter. Reads p{n}_* actions from InputMapSetup.
 
+signal buffs_changed
+
 @export_range(1, 4) var player_index: int = 1:
 	set(value):
 		player_index = clampi(value, 1, 4)
@@ -71,7 +73,9 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	var buffs_before := active_buff_codes()
 	_tick_timers(delta)
+	_refresh_buff_presentation(buffs_before)
 	if not _controls_enabled or bool(health.get("is_eliminated")):
 		velocity = Vector2.ZERO
 		return
@@ -172,7 +176,7 @@ func _bullet_multiplier() -> float:
 	return bullet_buff_mult if _bullet_buff_left > 0.0 else 1.0
 
 
-## Called by power-ups later.
+## Called by power-ups. Re-pickup refreshes duration for that buff type.
 func apply_buff(buff_type: StringName, duration: float = -1.0) -> void:
 	var seconds := buff_duration_seconds if duration < 0.0 else duration
 	match buff_type:
@@ -182,6 +186,37 @@ func apply_buff(buff_type: StringName, duration: float = -1.0) -> void:
 			_jump_buff_left = seconds
 		&"bullets":
 			_bullet_buff_left = seconds
+		_:
+			return
+	_update_buff_visual()
+	buffs_changed.emit()
+
+
+func active_buff_codes() -> String:
+	var codes := ""
+	if _speed_buff_left > 0.0:
+		codes += "S"
+	if _jump_buff_left > 0.0:
+		codes += "J"
+	if _bullet_buff_left > 0.0:
+		codes += "B"
+	return codes
+
+
+func _refresh_buff_presentation(buffs_before: String) -> void:
+	var now := active_buff_codes()
+	if now != buffs_before:
+		_update_buff_visual()
+		buffs_changed.emit()
+
+
+func _update_buff_visual() -> void:
+	visual.call(
+		"set_buff_tint",
+		_speed_buff_left > 0.0,
+		_jump_buff_left > 0.0,
+		_bullet_buff_left > 0.0,
+	)
 
 
 ## Central damage entry (hazards, melee, future bullets).
@@ -236,6 +271,11 @@ func reset_for_match() -> void:
 	visible = true
 	velocity = Vector2.ZERO
 	_hurt_invuln_left = 0.0
+	_speed_buff_left = 0.0
+	_jump_buff_left = 0.0
+	_bullet_buff_left = 0.0
+	_update_buff_visual()
+	buffs_changed.emit()
 	health.call("reset_match")
 
 
