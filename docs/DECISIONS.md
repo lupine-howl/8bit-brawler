@@ -4,6 +4,11 @@ Add newest entries at the top. Keep each entry short. Agents must not reverse a 
 
 ---
 
+## 2026-07-28 — Melee mining of platform tiles
+
+- **Decision:** Melee swings also hit **mineable** brown platform tiles. Each tile fades over hits and breaks after **3** swings. World-border slabs are not mineable.
+- **Why:** Lets stuck players dig a path without regenerating the arena.
+
 ## 2026-07-28 — Minimum walk clearance between shelves
 
 - **Decision:** Floating shelves / bridges require **3 empty tiles** of headroom above (and may not sit within 3 tiles above another walkable surface). Player body is 12px ≈ 2 tiles; the extra tile keeps ladder exits usable.

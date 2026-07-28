@@ -14,7 +14,7 @@
 | 4-player input | Done |
 | Placeholder players | Done |
 | Procedural arena | Done — 3×3 screens, retro BG variety, black borders |
-| Combat | Done — follow-cam, chasers, death tip/fade, HP/stocks |
+| Combat | Done — follow-cam, chasers, melee mining, death tip/fade |
 | Power-ups | Done |
 | Character library | Done — 4 square CharacterData entries |
 | Start screen | Done — unique avatars / 20s timer / sit-outs / late join |
