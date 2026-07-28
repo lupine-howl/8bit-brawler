@@ -4,6 +4,11 @@ Add newest entries at the top. Keep each entry short. Agents must not reverse a 
 
 ---
 
+## 2026-07-28 — Hide id / folder_path from CharacterData inspector
+
+- **Decision:** `id` and `folder_path` use `@export_storage` (serialized, not shown in the Inspector). `CharacterLibrary` always fills them from the character folder.
+- **Why:** Students were still seeing (and wondering about) those fields after inference landed.
+
 ## 2026-07-28 — Infer custom fighter id + folder_path from folder
 
 - **Decision:** For `characters/custom/<folder>/`, `CharacterLibrary` always sets `id` = folder name and `folder_path` = that folder. Students only edit `display_name` / `primary_color` (plus sprites).

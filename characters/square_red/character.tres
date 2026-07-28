@@ -4,8 +4,5 @@
 
 [resource]
 script = ExtResource("1_data")
-id = "square_red"
 display_name = "Red Square"
-folder_path = "res://characters/square_red"
 primary_color = Color(0.91, 0.38, 0.29, 1)
-portrait_path = ""

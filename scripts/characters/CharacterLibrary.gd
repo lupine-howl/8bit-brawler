@@ -15,7 +15,7 @@ const CUSTOM_ROOT := "res://characters/custom"
 func _ready() -> void:
 	if characters.is_empty():
 		_load_builtin_placeholders()
-	_fill_blank_identities_from_resource_path()
+	_apply_identities_from_resource_path()
 	_load_custom_characters()
 	print("CharacterLibrary: %d fighters registered" % characters.size())
 
@@ -110,8 +110,8 @@ func _load_custom_characters() -> void:
 		library_changed.emit()
 
 
-func _fill_blank_identities_from_resource_path() -> void:
-	## Built-ins: if id/folder_path blank, derive from character.tres location.
+func _apply_identities_from_resource_path() -> void:
+	## Built-ins: always derive id / folder_path from character.tres location.
 	for entry in characters:
 		if entry == null:
 			continue
@@ -120,10 +120,8 @@ func _fill_blank_identities_from_resource_path() -> void:
 			continue
 		var folder := res_path.get_base_dir()
 		var folder_name := folder.get_file()
-		if str(entry.get("folder_path")).is_empty():
-			entry.set("folder_path", folder)
-		if str(entry.get("id")).is_empty():
-			entry.set("id", folder_name)
+		entry.set("folder_path", folder)
+		entry.set("id", folder_name)
 
 
 func _has_id(character_id: String) -> bool:
