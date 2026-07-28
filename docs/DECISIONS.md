@@ -4,6 +4,12 @@ Add newest entries at the top. Keep each entry short. Agents must not reverse a 
 
 ---
 
+## 2026-07-28 — Player presentation via PlayerVisual seam
+
+- **Decision:** `PlayerController` owns physics/input; `PlayerVisual` owns the square (later sprites/anims); `AbilitySet` gates actions.
+- **Why:** Students can swap art without rewriting movement; ability gating can land without controller rewrites.
+- **V1:** Polygon2D square; `force_all_abilities = true`.
+
 ## 2026-07-28 — InputMap via InputMapSetup autoload
 
 - **Decision:** Bind `p1_*`…`p4_*` in code (`scripts/game/InputMapSetup.gd` autoload), not only in `project.godot` `[input]` blobs.

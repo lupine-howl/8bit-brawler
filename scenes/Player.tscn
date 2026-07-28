@@ -1,0 +1,27 @@
+[gd_scene load_steps=5 format=3 uid="uid://c8bitplayerplace01"]
+
+[ext_resource type="Script" path="res://scripts/player/PlayerController.gd" id="1_ctrl"]
+[ext_resource type="Script" path="res://scripts/player/PlayerVisual.gd" id="2_visual"]
+[ext_resource type="Script" path="res://scripts/player/AbilitySet.gd" id="3_ability"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(12, 12)
+
+[node name="Player" type="CharacterBody2D"]
+collision_layer = 2
+collision_mask = 1
+floor_stop_on_slope = true
+script = ExtResource("1_ctrl")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_body")
+
+[node name="PlayerVisual" type="Node2D" parent="."]
+script = ExtResource("2_visual")
+
+[node name="Polygon2D" type="Polygon2D" parent="PlayerVisual"]
+color = Color(0.91, 0.38, 0.29, 1)
+polygon = PackedVector2Array(-6, -6, 6, -6, 6, 6, -6, 6)
+
+[node name="AbilitySet" type="Node" parent="."]
+script = ExtResource("3_ability")
