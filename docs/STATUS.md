@@ -13,8 +13,8 @@
 | Godot project | Done |
 | 4-player input | Done |
 | Placeholder players | Done |
-| Procedural arena | Done — 3×3 screens, black borders, mountain/ladder access |
-| Combat | Done — follow-cam cage, HP/stocks, melee, projectiles |
+| Procedural arena | Done — 3×3 screens, retro BG variety, black borders |
+| Combat | Done — follow-cam, chasers, death tip/fade, HP/stocks |
 | Power-ups | Done |
 | Character library | Done — 4 square CharacterData entries |
 | Start screen | Done — unique avatars / 20s timer / sit-outs / late join |
@@ -23,6 +23,7 @@
 
 ## Recently completed
 
+- Per-seed retro backgrounds, smoother camera, chaser enemies (detect/chase/explode), death tip+fade
 - 3×3 screen arenas with average-player camera, camera L/R cage, black world borders (no wrap / no pit KO)
 - Accessible arenas (1-high brown, mountain/ladder, path guarantees), fixed 20s select timer, unique avatars, mid-match Jump-to-join
 - Arena UX polish: springboards, compact HP bars

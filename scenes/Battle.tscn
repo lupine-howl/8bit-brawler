@@ -52,8 +52,9 @@ buff_duration_seconds = 30.0
 
 [node name="ArenaCamera" type="Camera2D" parent="."]
 script = ExtResource("6_camera")
-position_smoothing_enabled = true
-position_smoothing_speed = 8.0
+position_smoothing_enabled = false
+follow_speed = 14.0
+snap_to_pixel = true
 
 [node name="HUD" type="CanvasLayer" parent="."]
 script = ExtResource("4_hud")

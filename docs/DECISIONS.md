@@ -4,6 +4,11 @@ Add newest entries at the top. Keep each entry short. Agents must not reverse a 
 
 ---
 
+## 2026-07-28 — Retro BG variety, chasers, death tip, smooth cam
+
+- **Decision:** Each seed picks a dark **retro background** from a fixed palette (fighters stay bright). Camera uses **exponential follow + pixel snap** (and physics interpolation) instead of fighting Camera2D built-in smoothing. **Chaser** enemies spawn around the map with a detection zone; they slowly pursue, deal heavy contact damage, and **explode on walls** carving nearby destructible tiles. On stock loss / elimination, fighters **tip ±90° then fade** before respawn/removal.
+- **Why:** Same navy every fight felt flat; scroll stuttered; the map needed a pressure NPC; deaths read better with a short animation.
+
 ## 2026-07-28 — 3×3 screen arena + follow camera
 
 - **Decision:** Arenas are **3×3 viewports** (960×528 tile world). Camera follows the **average** active player position, clamped to the world. Players **cannot leave the camera** on the left/right. A near-black **physical border** fences all four world edges (hard top included). **No screen wrap** and **no pit KO**.
