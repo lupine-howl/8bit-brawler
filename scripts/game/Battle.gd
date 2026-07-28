@@ -219,11 +219,19 @@ func _smoke_test_sprites(player: Node) -> void:
 	data.set("display_name", "Template Smoke")
 	data.set("folder_path", "res://characters/_template")
 	data.set("primary_color", Color(0.7, 0.7, 0.8))
+	data.set("facing", 1) ## CharacterData.Facing.LEFT
+	data.set("y_offset", -2.0)
 	player.call("apply_character_data", data)
 	var visual: Node = player.get_node("PlayerVisual")
 	assert(bool(visual.call("has_animation", &"idle")))
 	visual.call("play", &"run")
 	assert(str(visual.get("_current_anim")) == "run")
+	var sprite: AnimatedSprite2D = visual.get_node("AnimatedSprite2D") as AnimatedSprite2D
+	assert(is_equal_approx(sprite.position.y, -2.0))
+	visual.call("set_facing", 1) ## face right while art faces left → flipped
+	assert(sprite.flip_h)
+	visual.call("set_facing", -1)
+	assert(not sprite.flip_h)
 	# Restore library selection for the real match.
 	var gm: Node = get_node_or_null("/root/GameManager")
 	if gm != null:

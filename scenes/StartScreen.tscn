@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3 uid="uid://c8bitstartscreen01"]
+[gd_scene load_steps=3 format=3 uid="uid://c8bitstartscreen01"]
 
 [ext_resource type="Script" path="res://scripts/game/StartScreen.gd" id="1_start"]
+[ext_resource type="Script" path="res://scripts/game/CharacterSelectPreview.gd" id="2_preview"]
 
 [node name="StartScreen" type="Node2D"]
 script = ExtResource("1_start")
@@ -45,7 +46,7 @@ horizontal_alignment = 1
 [node name="SlotsLabel" type="Label" parent="UI"]
 offset_left = 24.0
 offset_top = 60.0
-offset_right = 296.0
+offset_right = 232.0
 offset_bottom = 140.0
 theme_override_colors/font_color = Color(0.92549, 0.882353, 0.780392, 1)
 theme_override_font_sizes/font_size = 8
@@ -54,33 +55,21 @@ horizontal_alignment = 0
 
 [node name="Swatches" type="Node2D" parent="UI"]
 
-[node name="P1" type="ColorRect" parent="UI/Swatches"]
-offset_left = 248.0
-offset_top = 56.0
-offset_right = 260.0
-offset_bottom = 68.0
-color = Color(0.91, 0.38, 0.29, 1)
+[node name="P1" type="Node2D" parent="UI/Swatches"]
+position = Vector2(254, 62)
+script = ExtResource("2_preview")
 
-[node name="P2" type="ColorRect" parent="UI/Swatches"]
-offset_left = 248.0
-offset_top = 72.0
-offset_right = 260.0
-offset_bottom = 84.0
-color = Color(0.29, 0.78, 0.91, 1)
+[node name="P2" type="Node2D" parent="UI/Swatches"]
+position = Vector2(254, 78)
+script = ExtResource("2_preview")
 
-[node name="P3" type="ColorRect" parent="UI/Swatches"]
-offset_left = 248.0
-offset_top = 88.0
-offset_right = 260.0
-offset_bottom = 100.0
-color = Color(0.91, 0.78, 0.29, 1)
+[node name="P3" type="Node2D" parent="UI/Swatches"]
+position = Vector2(254, 94)
+script = ExtResource("2_preview")
 
-[node name="P4" type="ColorRect" parent="UI/Swatches"]
-offset_left = 248.0
-offset_top = 104.0
-offset_right = 260.0
-offset_bottom = 116.0
-color = Color(0.42, 0.78, 0.35, 1)
+[node name="P4" type="Node2D" parent="UI/Swatches"]
+position = Vector2(254, 110)
+script = ExtResource("2_preview")
 
 [node name="Hint" type="Label" parent="UI"]
 offset_left = 8.0

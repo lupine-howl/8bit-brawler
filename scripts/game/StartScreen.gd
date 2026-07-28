@@ -25,6 +25,7 @@ func _ready() -> void:
 	_clamp_indices()
 	_refresh_ui()
 	print("StartScreen OK: library has %d fighters" % int(lib.call("get_count")))
+	_smoke_test_idle_preview()
 	if DisplayServer.get_name() == "headless":
 		call_deferred("_auto_start_headless")
 
@@ -179,25 +180,19 @@ func _refresh_ui() -> void:
 
 	_hint.text = "Any key joins  Left/Right pick  Jump ready  (unique fighters)"
 	_title.text = "8bit-brawler"
-	_refresh_swatches()
+	_refresh_previews()
 
 
-func _refresh_swatches() -> void:
+func _refresh_previews() -> void:
 	var lib: Node = get_node("/root/CharacterLibrary")
 	var names := ["P1", "P2", "P3", "P4"]
 	for i in range(PLAYER_SLOT_COUNT):
-		var swatch := get_node_or_null("UI/Swatches/%s" % names[i]) as ColorRect
-		if swatch == null:
+		var preview := get_node_or_null("UI/Swatches/%s" % names[i])
+		if preview == null or not preview.has_method("set_character"):
 			continue
 		var data: Resource = lib.call("get_at", _indices[i])
-		if data != null:
-			swatch.color = data.get("primary_color")
-		if _ready_flags[i]:
-			swatch.modulate = Color(1, 1, 1, 1)
-		elif _joined[i]:
-			swatch.modulate = Color(1, 1, 1, 0.55)
-		else:
-			swatch.modulate = Color(1, 1, 1, 0.2)
+		preview.call("set_character", data)
+		preview.call("set_slot_state", _ready_flags[i], _joined[i])
 
 
 func _ready_count() -> int:
@@ -234,3 +229,20 @@ func _auto_start_headless() -> void:
 
 func _action(player_index: int, suffix: String) -> StringName:
 	return StringName("p%d_%s" % [player_index, suffix])
+
+
+func _smoke_test_idle_preview() -> void:
+	## Verify select preview can play idle from template frames.
+	var data_script: Script = load("res://scripts/characters/CharacterData.gd") as Script
+	var data: Resource = data_script.new() as Resource
+	data.set("folder_path", "res://characters/_template")
+	data.set("primary_color", Color(0.7, 0.7, 0.8))
+	var preview := get_node_or_null("UI/Swatches/P1")
+	assert(preview != null)
+	preview.call("set_character", data)
+	var sprite: AnimatedSprite2D = preview.get_node("Sprite") as AnimatedSprite2D
+	assert(sprite != null and sprite.visible)
+	assert(sprite.sprite_frames != null and sprite.sprite_frames.has_animation(&"idle"))
+	assert(sprite.is_playing())
+	_refresh_previews()
+	print("StartScreen idle preview smoke OK")
