@@ -528,6 +528,20 @@ func destroy_tiles_near(world_pos: Vector2, radius_tiles: int = 2) -> void:
 			_destroy_tile_at(center.x + dx, center.y + dy)
 
 
+## Melee mining via world position (cell under the probe + neighbours).
+func mine_at_world(world_pos: Vector2) -> bool:
+	var base := Vector2i(int(floor(world_pos.x / float(TILE))), int(floor(world_pos.y / float(TILE))))
+	for dy in range(-1, 2):
+		for dx in range(-1, 2):
+			var cell := Vector2i(base.x + dx, base.y + dy)
+			if not _tile_bodies.has(cell):
+				continue
+			var body: Node = _tile_bodies[cell]
+			if apply_melee_mine(body):
+				return true
+	return false
+
+
 ## Melee mining: fade the tile, break it after MINE_HITS_TO_BREAK hits.
 func apply_melee_mine(body: Node) -> bool:
 	if body == null or not is_instance_valid(body):
@@ -544,9 +558,13 @@ func apply_melee_mine(body: Node) -> bool:
 	var visual := _tile_visual(body)
 	if visual != null:
 		var left := maxi(MINE_HITS_TO_BREAK - hits, 0)
-		visual.modulate.a = clampf(float(left) / float(MINE_HITS_TO_BREAK), 0.2, 1.0)
-		# Slightly lighten so mining reads clearly.
-		visual.modulate.r = minf(visual.modulate.r + 0.08, 1.2)
+		visual.modulate.a = clampf(float(left) / float(MINE_HITS_TO_BREAK), 0.15, 1.0)
+		visual.modulate = Color(
+			minf(1.0 + 0.1 * float(hits), 1.35),
+			visual.modulate.g,
+			visual.modulate.b,
+			visual.modulate.a,
+		)
 	if hits >= MINE_HITS_TO_BREAK:
 		_destroy_tile_at(cell.x, cell.y)
 	return true

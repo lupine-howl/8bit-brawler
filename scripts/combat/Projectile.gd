@@ -9,12 +9,16 @@ var owner_player: Node = null
 
 var _velocity: Vector2 = Vector2.ZERO
 
+## 3×3 arena is 960×528; keep a small margin beyond the world.
+const WORLD_MIN := Vector2(-32.0, -32.0)
+const WORLD_MAX := Vector2(992.0, 560.0)
+
 
 func _ready() -> void:
 	monitoring = true
 	monitorable = false
-	collision_layer = 4
-	collision_mask = 2 # players (world hits optional later)
+	collision_layer = 8 # distinct from players(2) and chasers(4)
+	collision_mask = 2 # players only
 	body_entered.connect(_on_body_entered)
 	_velocity = Vector2(direction * speed, 0.0)
 
@@ -41,8 +45,13 @@ func setup(
 func _physics_process(delta: float) -> void:
 	global_position += _velocity * delta
 	lifetime -= delta
-	# Despawn off the single-screen arena.
-	if lifetime <= 0.0 or global_position.x < -16.0 or global_position.x > 336.0:
+	if (
+		lifetime <= 0.0
+		or global_position.x < WORLD_MIN.x
+		or global_position.x > WORLD_MAX.x
+		or global_position.y < WORLD_MIN.y
+		or global_position.y > WORLD_MAX.y
+	):
 		queue_free()
 
 
