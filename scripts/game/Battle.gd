@@ -32,6 +32,7 @@ func _ready() -> void:
 		_smoke_test_projectile(active[0])
 		_smoke_test_powerup(active[0])
 		_smoke_test_mining()
+		_smoke_test_sprites(active[0])
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -205,6 +206,31 @@ func _smoke_test_powerup(player: Node) -> void:
 	player.call("apply_buff", &"speed", 30.0)
 	assert(str(player.call("active_buff_codes")).contains("S"))
 	print("PowerUp smoke OK")
+
+
+func _smoke_test_sprites(player: Node) -> void:
+	var frames_path := "res://characters/_template/sprites/frames.tres"
+	assert(ResourceLoader.exists(frames_path))
+	var frames: Resource = load(frames_path)
+	assert(frames is SpriteFrames)
+	var data_script: Script = load("res://scripts/characters/CharacterData.gd") as Script
+	var data: Resource = data_script.new() as Resource
+	data.set("id", "_template_smoke")
+	data.set("display_name", "Template Smoke")
+	data.set("folder_path", "res://characters/_template")
+	data.set("primary_color", Color(0.7, 0.7, 0.8))
+	player.call("apply_character_data", data)
+	var visual: Node = player.get_node("PlayerVisual")
+	assert(bool(visual.call("has_animation", &"idle")))
+	visual.call("play", &"run")
+	assert(str(visual.get("_current_anim")) == "run")
+	# Restore library selection for the real match.
+	var gm: Node = get_node_or_null("/root/GameManager")
+	if gm != null:
+		var real: Resource = gm.call("get_selection", int(player.get("player_index")))
+		if real != null:
+			player.call("apply_character_data", real)
+	print("SpriteFrames smoke OK")
 
 
 func _smoke_test_mining() -> void:

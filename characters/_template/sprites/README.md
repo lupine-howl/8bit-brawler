@@ -1,10 +1,11 @@
-# Sprite slots
+# Sprites + SpriteFrames
 
-Put one PNG per animation name (same basename as the table in `../README.md`).
+Edit **`frames.tres`** in Godot (SpriteFrames dock):
 
-Tips:
+1. Select an animation (`idle`, `run`, …)
+2. Add frames from PNGs here, or **Add frames from SpriteSheet**
+3. Set **Speed (FPS)** and **Loop**
 
-- Prefer small pixel frames (e.g. 16×16 or 32×32) and keep the same size across anims.
-- Import in Godot with **Filter** off (nearest / pixel art).
-- Multi-frame strips can wait — V1 only needs the named files present for the contract.
-- Optional anims (`fall`, `hurt`, `win`) may stay as placeholders until you need them.
+The loose `*.png` files are optional sources / one-frame fallbacks if `frames.tres` is missing.
+
+Import tip: select PNGs → Import → **Filter = Nearest** → Reimport.

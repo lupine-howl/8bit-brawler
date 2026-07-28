@@ -3,29 +3,36 @@
 Copy this folder when adding a new student character.  
 **Do not** register `character.tres` in `CharacterLibrary` as-is.
 
-## Quick start
+## Quick start (animated sprites)
 
 1. Copy `_template/` → `characters/<your_fighter_id>/`
 2. Edit `character.tres` (`id`, `display_name`, `folder_path`, `primary_color`)
-3. Replace PNGs in `sprites/` with your 8-bit art (keep the **file names**)
-4. Register your new `character.tres` in `scenes/CharacterLibrary.tscn`
-5. Follow [docs/STUDENT_GUIDE.md](../../docs/STUDENT_GUIDE.md)
+3. Open **`sprites/frames.tres`** in Godot (SpriteFrames editor)
+4. For each animation (`idle`, `run`, `jump`, `fall`, `shoot`, `melee`, `hurt`, `win`):
+   - add / replace frames (from PNGs or a sprite sheet)
+   - set **Speed (FPS)** and **Loop**
+5. Register your new `character.tres` in `scenes/CharacterLibrary.tscn`
+6. See [docs/STUDENT_GUIDE.md](../../docs/STUDENT_GUIDE.md)
 
-## Expected animation file names
+## Animation names (must match)
 
-| File | Used for |
-|------|----------|
-| `sprites/idle.png` | Standing / default |
-| `sprites/run.png` | Ground movement |
-| `sprites/jump.png` | Jump launch / ascent |
-| `sprites/fall.png` | Falling (optional but recommended) |
-| `sprites/shoot.png` | Ranged attack (gated post-V1) |
-| `sprites/melee.png` | Melee attack (gated post-V1) |
-| `sprites/hurt.png` | Damage flash (optional) |
-| `sprites/win.png` | Victory pose (optional) |
+| Name | Typical loop | Notes |
+|------|--------------|--------|
+| `idle` | yes | Standing / default |
+| `run` | yes | Ground movement |
+| `jump` | no | Jump ascent |
+| `fall` | yes | Falling |
+| `shoot` | no | Ranged attack |
+| `melee` | no | Melee attack |
+| `hurt` | no | Optional |
+| `win` | yes | Optional |
 
-V1 still draws a **colored square** from `primary_color`. Sprites here are the contract for later visual wiring / ability gating (`slice-12`).
+`PlayerVisual` plays these names via `AnimatedSprite2D`. If `frames.tres` is missing, it will try `sprites/<name>.png` as single-frame anims. If neither exists, the fighter stays a colored square (`primary_color`).
+
+## Ability gating
+
+Still **deferred** — all moves work in V1 even if an anim is missing. Gating comes later (`slice-12`).
 
 ## Placeholder art
 
-The PNGs in `sprites/` are tiny marked placeholders (not production art). Replace them before showing work in class.
+PNGs in `sprites/` and the starter `frames.tres` are placeholders for class. Replace them with your pixel art.

@@ -1,0 +1,77 @@
+[gd_resource type="SpriteFrames" load_steps=9 format=3]
+
+[ext_resource type="Texture2D" path="res://characters/_template/sprites/fall.png" id="1_dnssr"]
+[ext_resource type="Texture2D" path="res://characters/_template/sprites/hurt.png" id="2_tyv4e"]
+[ext_resource type="Texture2D" path="res://characters/_template/sprites/idle.png" id="3_tem88"]
+[ext_resource type="Texture2D" path="res://characters/_template/sprites/jump.png" id="4_x6u84"]
+[ext_resource type="Texture2D" path="res://characters/_template/sprites/melee.png" id="5_jcrq7"]
+[ext_resource type="Texture2D" path="res://characters/_template/sprites/run.png" id="6_q7hsc"]
+[ext_resource type="Texture2D" path="res://characters/_template/sprites/shoot.png" id="7_nsu8p"]
+[ext_resource type="Texture2D" path="res://characters/_template/sprites/win.png" id="8_tumrd"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_dnssr")
+}],
+"loop": true,
+"name": &"fall",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_tyv4e")
+}],
+"loop": false,
+"name": &"hurt",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_tem88")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4_x6u84")
+}],
+"loop": false,
+"name": &"jump",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_jcrq7")
+}],
+"loop": false,
+"name": &"melee",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("6_q7hsc")
+}],
+"loop": true,
+"name": &"run",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("7_nsu8p")
+}],
+"loop": false,
+"name": &"shoot",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("8_tumrd")
+}],
+"loop": true,
+"name": &"win",
+"speed": 5.0
+}]

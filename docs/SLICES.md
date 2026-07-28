@@ -193,7 +193,7 @@ Update this file when you start/finish a slice.
 - **verify:** Folder `characters/_template/sprites/` has idle/run/jump/fall/shoot/melee/hurt/win PNGs; README says do not register; guide Path A/B works.
 
 ### slice-12 — Ability gating stub wired to visuals
-- **status:** `todo`
+- **status:** `todo` (deferred — sprite playback shipped first; keep `force_all_abilities = true`)
 - **needs:** slice-03, slice-11
 - **goal:** Infrastructure to gate abilities by animation presence, still forced-on for V1.
 - **acceptance:**
@@ -203,6 +203,19 @@ Update this file when you start/finish a slice.
   - [ ] Documented in STUDENT_GUIDE + DECISIONS
 - **touch:** `AbilitySet.gd`, `PlayerVisual.gd`, docs
 - **risk:** medium
+
+### slice-11b — SpriteFrames playback (AnimatedSprite2D)
+- **status:** `done`
+- **needs:** slice-11
+- **goal:** Students edit `sprites/frames.tres`; fighters play named anims in battle.
+- **acceptance:**
+  - [x] Template ships `sprites/frames.tres` with idle/run/jump/fall/shoot/melee/hurt/win
+  - [x] `PlayerVisual` loads frames (or PNG fallback) onto `AnimatedSprite2D`
+  - [x] Square fallback when no frames
+  - [x] STUDENT_GUIDE documents SpriteFrames / FPS / loop / sheets
+  - [x] Ability gating deferred
+- **touch:** `PlayerVisual.gd`, `Player.tscn`, `characters/_template/**`, docs
+- **verify:** Headless prints `SpriteFrames smoke OK`.
 
 ---
 
