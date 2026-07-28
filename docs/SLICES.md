@@ -215,7 +215,7 @@ Update this file when you start/finish a slice.
   - [x] `PlayerVisual` loads frames (or PNG fallback) onto `AnimatedSprite2D`
   - [x] Square fallback when no frames
   - [x] STUDENT_GUIDE documents SpriteFrames / FPS / loop / sheets
-  - [x] Ability gating deferred
+  - [x] Ability gating shipped in slice-12
 - **touch:** `PlayerVisual.gd`, `Player.tscn`, `characters/_template/**`, docs
 - **verify:** Headless prints `SpriteFrames smoke OK`.
 
