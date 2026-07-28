@@ -17,6 +17,17 @@ Pixel settings already in the project:
 - Stretch: `viewport` + `keep` + **integer** scale
 - Default canvas texture filter: **Nearest**
 
+## Controls (V1 defaults)
+
+| Player | Device | Move | Jump | Melee | Shoot |
+|--------|--------|------|------|-------|-------|
+| P1 | Keyboard | WASD | Space | J | K |
+| P2 | Keyboard | Arrows | Enter | `,` | `.` |
+| P3 | Gamepad 0 | D-pad / left stick | A | X | B |
+| P4 | Gamepad 1 | D-pad / left stick | A | X | B |
+
+Full notes: [docs/INPUT.md](docs/INPUT.md). Bindings are created by autoload `InputMapSetup`.
+
 ## For humans
 
 | Doc | Purpose |
@@ -26,6 +37,7 @@ Pixel settings already in the project:
 | [docs/SLICES.md](docs/SLICES.md) | Ordered backlog with acceptance criteria |
 | [docs/STATUS.md](docs/STATUS.md) | What’s done / next |
 | [docs/STUDENT_GUIDE.md](docs/STUDENT_GUIDE.md) | How students will add characters |
+| [docs/INPUT.md](docs/INPUT.md) | 4-player control bindings |
 
 ## For coding agents
 
