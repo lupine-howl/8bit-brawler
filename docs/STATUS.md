@@ -26,6 +26,7 @@
 
 ## Recently completed
 
+- Stock-loss respawn stays near the fight (same screen); optional dynamic camera zoom on `ArenaCamera`
 - Multi-round match loop, scoring, final leaderboard, procedural SFX
 - Invincible / antigrav / autofire power-ups
 - Ability gating (2+ frames), double jump, climb anim

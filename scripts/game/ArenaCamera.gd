@@ -2,10 +2,20 @@ extends Camera2D
 ## Centers on the average active-player position, clamped to the arena.
 ## Also keeps fighters from leaving the visible zone on the left/right.
 ## Uses exponential smoothing + optional pixel snap to avoid jerky scroll.
+## Optional dynamic zoom pulls out a little when fighters spread apart.
 
 @export var player_half_width: float = 6.0
 @export var follow_speed: float = 14.0 ## Higher = snappier; exponential chase
 @export var snap_to_pixel: bool = true ## Helps integer-scale viewports
+
+@export_group("Dynamic Zoom")
+## When on, zoom out a little if living players get far apart, then ease back in.
+@export var dynamic_zoom_enabled: bool = false
+@export var zoom_close: float = 1.0 ## Zoom when the pack is tight (1 = default)
+@export var zoom_far: float = 0.82 ## Zoom when the pack is spread (lower = more pulled out)
+@export var zoom_close_distance: float = 90.0 ## Max player span at/below this → zoom_close
+@export var zoom_far_distance: float = 220.0 ## Max player span at/above this → zoom_far
+@export var zoom_speed: float = 3.5 ## How fast zoom eases toward the target
 
 var world_rect: Rect2 = Rect2(0, 0, 960, 528)
 var _players_root: Node2D
@@ -26,11 +36,13 @@ func configure(world: Rect2, players_root: Node2D) -> void:
 	position_smoothing_enabled = false
 	drag_horizontal_enabled = false
 	drag_vertical_enabled = false
+	zoom = Vector2(zoom_close, zoom_close)
 	_snap_to_targets()
 
 
 func _physics_process(delta: float) -> void:
 	_follow_players(delta)
+	_update_dynamic_zoom(delta)
 	_clamp_players_horizontal()
 
 
@@ -56,6 +68,43 @@ func _snap_to_targets() -> void:
 		global_position = target.round() if snap_to_pixel else target
 		_has_target = true
 	_clamp_players_horizontal()
+
+
+func _update_dynamic_zoom(delta: float) -> void:
+	if not dynamic_zoom_enabled:
+		var base := Vector2(zoom_close, zoom_close)
+		if not zoom.is_equal_approx(base):
+			zoom = base
+		return
+	var span := _player_span()
+	var z_close := maxf(zoom_close, 0.05)
+	var z_far := clampf(zoom_far, 0.05, z_close)
+	var t := 0.0
+	if zoom_far_distance > zoom_close_distance:
+		t = clampf(
+			(span - zoom_close_distance) / (zoom_far_distance - zoom_close_distance),
+			0.0,
+			1.0,
+		)
+	elif span >= zoom_far_distance:
+		t = 1.0
+	var desired := lerpf(z_close, z_far, t)
+	var blend := 1.0 - exp(-zoom_speed * delta)
+	var next := lerpf(zoom.x, desired, blend)
+	zoom = Vector2(next, next)
+
+
+func _player_span() -> float:
+	var positions := _active_player_positions()
+	if positions.size() < 2:
+		return 0.0
+	var min_p := positions[0]
+	var max_p := positions[0]
+	for p in positions:
+		min_p = min_p.min(p)
+		max_p = max_p.max(p)
+	var size := max_p - min_p
+	return maxf(size.x, size.y)
 
 
 func _clamped_average() -> Vector2:
@@ -101,11 +150,20 @@ func _clamp_players_horizontal() -> void:
 
 
 func _average_player_position() -> Vector2:
-	if _players_root == null:
+	var positions := _active_player_positions()
+	if positions.is_empty():
 		return Vector2.INF
-	var gm: Node = get_node_or_null("/root/GameManager")
 	var sum := Vector2.ZERO
-	var n := 0
+	for p in positions:
+		sum += p
+	return sum / float(positions.size())
+
+
+func _active_player_positions() -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	if _players_root == null:
+		return out
+	var gm: Node = get_node_or_null("/root/GameManager")
 	for player in _players_root.get_children():
 		if player == null or not player.visible:
 			continue
@@ -114,11 +172,8 @@ func _average_player_position() -> Vector2:
 		var idx: int = int(player.get("player_index"))
 		if gm != null and not bool(gm.call("is_player_active", idx)):
 			continue
-		sum += player.global_position
-		n += 1
-	if n <= 0:
-		return Vector2.INF
-	return sum / float(n)
+		out.append(player.global_position)
+	return out
 
 
 func _view_half() -> Vector2:

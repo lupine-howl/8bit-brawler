@@ -728,8 +728,7 @@ func _place_bonus_springs() -> void:
 		placed += 1
 
 
-func _compute_spawns() -> void:
-	## Spread fighters across different regions of the 9-screen arena.
+func _walkable_spawn_candidates() -> Array[Vector2]:
 	var candidates: Array[Vector2] = []
 	for r in range(BORDER + 2, ROWS - BORDER):
 		for c in range(BORDER, COLS - BORDER):
@@ -739,22 +738,63 @@ func _compute_spawns() -> void:
 			if _hazard_tiles.has(key) or _spring_tiles.has(key):
 				continue
 			candidates.append(Vector2((c + 0.5) * TILE, r * TILE - 8.0))
-	var screen_w := float(SCREEN_COLS * TILE)
-	var screen_h := float(SCREEN_ROWS * TILE)
+	return candidates
+
+
+func _screen_size() -> Vector2:
+	return Vector2(float(SCREEN_COLS * TILE), float(SCREEN_ROWS * TILE))
+
+
+## Pick a safe platform near `anchor`, preferring the same viewport screen so
+## stock-loss respawns do not yank the shared camera across the 9-screen map.
+func pick_respawn_near(anchor: Vector2) -> Vector2:
+	var candidates := _walkable_spawn_candidates()
+	var screen := _screen_size()
+	if candidates.is_empty():
+		if not spawn_points.is_empty():
+			return spawn_points[0]
+		return Vector2(screen.x * 1.5, screen.y * 1.5)
+	var sx := clampi(int(floor(anchor.x / screen.x)), 0, SCREENS_X - 1)
+	var sy := clampi(int(floor(anchor.y / screen.y)), 0, SCREENS_Y - 1)
+	var same_screen := Rect2(float(sx) * screen.x, float(sy) * screen.y, screen.x, screen.y)
+	var best := _nearest_in_rect(candidates, same_screen, anchor)
+	if best != Vector2.INF:
+		return best
+	# Fall back to nearest walkable point anywhere in the arena.
+	return _nearest_in_rect(candidates, Rect2(Vector2.ZERO, screen * Vector2(SCREENS_X, SCREENS_Y)), anchor)
+
+
+func _nearest_in_rect(candidates: Array[Vector2], zone: Rect2, anchor: Vector2) -> Vector2:
+	var best: Vector2 = Vector2.INF
+	var best_d := INF
+	for p in candidates:
+		if not zone.has_point(p):
+			continue
+		var d := p.distance_squared_to(anchor)
+		if d < best_d:
+			best_d = d
+			best = p
+	return best
+
+
+func _compute_spawns() -> void:
+	## Spread fighters across different regions of the 9-screen arena.
+	var candidates := _walkable_spawn_candidates()
+	var screen := _screen_size()
 	if candidates.is_empty():
 		spawn_points = [
-			Vector2(screen_w * 0.5, screen_h * 2.5),
-			Vector2(screen_w * 1.5, screen_h * 1.5),
-			Vector2(screen_w * 2.5, screen_h * 2.5),
-			Vector2(screen_w * 1.5, screen_h * 2.5),
+			Vector2(screen.x * 0.5, screen.y * 2.5),
+			Vector2(screen.x * 1.5, screen.y * 1.5),
+			Vector2(screen.x * 2.5, screen.y * 2.5),
+			Vector2(screen.x * 1.5, screen.y * 2.5),
 		]
 		return
 	# Prefer opposite corners / mid screens so the camera starts usefully wide.
 	var zones := [
-		Rect2(0.0, screen_h * 2.0, screen_w, screen_h),
-		Rect2(screen_w * 2.0, screen_h * 2.0, screen_w, screen_h),
-		Rect2(0.0, 0.0, screen_w, screen_h),
-		Rect2(screen_w * 2.0, 0.0, screen_w, screen_h),
+		Rect2(0.0, screen.y * 2.0, screen.x, screen.y),
+		Rect2(screen.x * 2.0, screen.y * 2.0, screen.x, screen.y),
+		Rect2(0.0, 0.0, screen.x, screen.y),
+		Rect2(screen.x * 2.0, 0.0, screen.x, screen.y),
 	]
 	var chosen: Array[Vector2] = []
 	for zone in zones:

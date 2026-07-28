@@ -4,6 +4,11 @@ Add newest entries at the top. Keep each entry short. Agents must not reverse a 
 
 ---
 
+## 2026-07-28 — Near-fight respawn + optional dynamic camera zoom
+
+- **Decision:** On stock loss, respawn on a walkable tile near the death position (prefer same 320×180 screen) via `LevelGenerator.pick_respawn_near`. `ArenaCamera` exposes `dynamic_zoom_enabled` (default off) to ease zoom out/in from player span.
+- **Why:** Fixed corner respawns yanked the shared follow-cam across the 9-screen arena; zoom is opt-in for classroom feel tests.
+
 ## 2026-07-28 — Multi-round match: timer, scores, leaderboard, procedural SFX
 
 - **Decision:** Matches run N rounds (default 3, splash-configurable). Each round ends on timer (default 60s) or last-man-standing. Scoring: +1 hit, +5 kill (stock loss), +10 LMS. Round results → next arena → final leaderboard → splash. Procedural beeps via `Sfx` autoload (no sample files).

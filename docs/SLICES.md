@@ -190,7 +190,7 @@ Update this file when you start/finish a slice.
   - [x] Placeholder path clearly marked non-production
 - **touch:** `characters/_template/**`, student guide
 - **risk:** low
-- **verify:** Folder `characters/_template/sprites/` has idle/run/jump/fall/shoot/melee/hurt/win PNGs; README says do not register; guide Path A/B works.
+- **verify:** Folder `characters/_template/sprites/` has idle/run/jump/double_jump/fall/climb/shoot/melee/hurt/win PNGs; README says do not register; guide Path A/B works.
 
 ### slice-12 — Ability gating + double jump + climb
 - **status:** `done`
@@ -211,7 +211,7 @@ Update this file when you start/finish a slice.
 - **needs:** slice-11
 - **goal:** Students edit `sprites/frames.tres`; fighters play named anims in battle.
 - **acceptance:**
-  - [x] Template ships `sprites/frames.tres` with idle/run/jump/fall/shoot/melee/hurt/win
+  - [x] Template ships `sprites/frames.tres` with idle/run/jump/double_jump/fall/climb/shoot/melee/hurt/win
   - [x] `PlayerVisual` loads frames (or PNG fallback) onto `AnimatedSprite2D`
   - [x] Square fallback when no frames
   - [x] STUDENT_GUIDE documents SpriteFrames / FPS / loop / sheets
