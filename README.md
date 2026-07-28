@@ -28,17 +28,15 @@ Pixel settings already in the project:
 
 Full notes: [docs/INPUT.md](docs/INPUT.md). Bindings are created by autoload `InputMapSetup`.
 
-### Battle arena
+### Start → Battle
 
-F5 loads four colored squares on a **procedural** arena (brown/green/white platforms, red hazards, pink springs).
-
-- Top HUD: stocks + HP pips (`P1 s3 ###`)
-- Melee: P1 `J`, P2 `,`, P3 `C`, P4 `[` (or gamepad X)
-- Shoot: P1 `K`, P2 `.`, P3 `V`, P4 `]` (or gamepad B)
-- Power-ups: **S** speed, **J** jump, **B** bullets (~30s, refresh on re-pickup)
-- Ladders: climb with up/down (W / ↑ / T / I); jump to dismount
-- Bottom: seed; **F1** new layout; set `Battle.arena_seed` ≥ 0 for a fixed demo
-- 0 HP → lose a stock and respawn; 0 stocks → eliminated
+1. Press any action to **join**, Left/Right to pick, Jump to **ready**. The first ready starts a **20s** timer — anyone not ready sits out.
+2. Battle spawns only ready players (spread around the arena).
+   - Top: compact HP bars + stock pips
+   - Wrap left/right · fall off bottom = lose a stock
+   - Green-top / brown-under platforms · short pink springboards
+   - **F1** new arena · **Esc** back to start
+3. Add fighters: [docs/STUDENT_GUIDE.md](docs/STUDENT_GUIDE.md)
 
 ## For humans
 
