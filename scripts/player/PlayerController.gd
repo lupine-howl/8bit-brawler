@@ -1,7 +1,6 @@
 class_name PlayerController
 extends CharacterBody2D
 ## Exported square fighter. Reads p{n}_* actions from InputMapSetup.
-## Combat actions are stubbed to AbilitySet gates; full combat lands in later slices.
 
 @export_range(1, 4) var player_index: int = 1:
 	set(value):
@@ -25,7 +24,6 @@ extends CharacterBody2D
 @export var bullet_speed: float = 160.0
 @export var bullet_damage: float = 1.0
 @export var bullet_lifetime: float = 1.2
-@export var max_health: float = 3.0
 @export var knockback_force: float = 140.0
 
 @export_group("Buffs")
@@ -40,13 +38,17 @@ extends CharacterBody2D
 # Typed loosely so fresh clones work before Godot builds class_name cache.
 @onready var ability_set: Node = $AbilitySet
 @onready var visual: Node2D = $PlayerVisual
+@onready var health: Node = $Health
+@onready var melee_hitbox: Area2D = $MeleeHitbox
 
 var facing: int = 1
+var respawn_position: Vector2 = Vector2.ZERO
 var _coyote_left: float = 0.0
 var _jump_buffer_left: float = 0.0
 var _melee_cd_left: float = 0.0
 var _shoot_cd_left: float = 0.0
 var _hurt_invuln_left: float = 0.0
+var _controls_enabled: bool = true
 
 # Buff timers (seconds remaining). Wired for power-ups in later slices.
 var _speed_buff_left: float = 0.0
@@ -57,14 +59,23 @@ var _bullet_buff_left: float = 0.0
 func _ready() -> void:
 	visual.set_color(player_color)
 	motion_mode = MOTION_MODE_GROUNDED
+	respawn_position = global_position
+	if not health.knocked_out.is_connected(_on_knocked_out):
+		health.knocked_out.connect(_on_knocked_out)
+	if not health.eliminated.is_connected(_on_eliminated):
+		health.eliminated.connect(_on_eliminated)
+	# Keep Health export in sync with legacy max_health expectations via Health node.
 
 
 func _physics_process(delta: float) -> void:
 	_tick_timers(delta)
+	if not _controls_enabled or bool(health.get("is_eliminated")):
+		velocity = Vector2.ZERO
+		return
 	_apply_gravity(delta)
 	_handle_horizontal(delta)
 	_handle_jump()
-	_handle_combat_stubs()
+	_handle_combat()
 	move_and_slide()
 	_update_coyote(delta)
 	_update_visual_state()
@@ -108,12 +119,13 @@ func _handle_jump() -> void:
 		_coyote_left = 0.0
 
 
-func _handle_combat_stubs() -> void:
-	# Full hitboxes/projectiles arrive in combat slices; gates are exercised now.
+func _handle_combat() -> void:
 	if Input.is_action_just_pressed(_action("melee")) and _melee_cd_left <= 0.0:
 		if ability_set.can(&"melee"):
 			_melee_cd_left = melee_cooldown
 			visual.play(&"melee")
+			melee_hitbox.call("configure", self, melee_damage, melee_range, facing)
+			melee_hitbox.call("strike")
 
 	if Input.is_action_just_pressed(_action("shoot")) and _shoot_cd_left <= 0.0:
 		if ability_set.can(&"shoot"):
@@ -130,6 +142,8 @@ func _update_coyote(delta: float) -> void:
 
 
 func _update_visual_state() -> void:
+	if _melee_cd_left > melee_cooldown - 0.12:
+		return
 	if not is_on_floor():
 		visual.play(&"jump" if velocity.y < 0.0 else &"fall")
 	elif absf(velocity.x) > 8.0:
@@ -166,12 +180,20 @@ func apply_buff(buff_type: StringName, duration: float = -1.0) -> void:
 			_bullet_buff_left = seconds
 
 
-## Hazard / combat entry point. HP deduction arrives in slice-06; knockback works now.
+## Central damage entry (hazards, melee, future bullets).
 func take_damage(amount: float, from_global: Vector2 = Vector2.ZERO) -> void:
 	if amount <= 0.0 or _hurt_invuln_left > 0.0:
 		return
+	if bool(health.get("is_eliminated")):
+		return
+	var stocks_before: int = int(health.get("stocks"))
+	if not bool(health.call("apply_damage", amount)):
+		return
 	_hurt_invuln_left = 0.45
 	visual.play(&"hurt")
+	# Respawn / eliminate handlers already ran if a stock was lost.
+	if bool(health.get("is_eliminated")) or int(health.get("stocks")) < stocks_before:
+		return
 	var push_dir := 1
 	if from_global != Vector2.ZERO:
 		push_dir = 1 if global_position.x >= from_global.x else -1
@@ -179,9 +201,29 @@ func take_damage(amount: float, from_global: Vector2 = Vector2.ZERO) -> void:
 	velocity.y = minf(velocity.y, jump_velocity * 0.35)
 
 
-## Pink springboards call this with a negative impulse.
 func apply_spring(impulse_y: float) -> void:
 	velocity.y = impulse_y
 	_coyote_left = 0.0
 	_jump_buffer_left = 0.0
 	visual.play(&"jump")
+
+
+func reset_for_match() -> void:
+	_controls_enabled = true
+	visible = true
+	velocity = Vector2.ZERO
+	_hurt_invuln_left = 0.0
+	health.call("reset_match")
+
+
+func _on_knocked_out(_stocks_remaining: int) -> void:
+	global_position = respawn_position
+	velocity = Vector2.ZERO
+	_hurt_invuln_left = 1.0
+
+
+func _on_eliminated() -> void:
+	_controls_enabled = false
+	velocity = Vector2.ZERO
+	visible = false
+	print("Player P%d eliminated" % player_index)

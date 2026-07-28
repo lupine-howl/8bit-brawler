@@ -28,9 +28,14 @@ Pixel settings already in the project:
 
 Full notes: [docs/INPUT.md](docs/INPUT.md). Bindings are created by autoload `InputMapSetup`.
 
-### Battle arena (slice-05)
+### Battle arena
 
-F5 loads four colored squares on a **procedural** one-screen arena (brown/green/white platforms, red hazards, pink springs). Bottom HUD shows the seed; **F1** builds a new layout. Set `arena_seed` on the `Battle` node (≥ 0) for a reproducible class demo.
+F5 loads four colored squares on a **procedural** arena (brown/green/white platforms, red hazards, pink springs).
+
+- Top HUD: stocks + HP pips (`P1 s3 ###`)
+- Melee: P1 `J`, P2 `,`, P3 `C`, P4 `[` (or gamepad X)
+- Bottom: seed; **F1** new layout; set `Battle.arena_seed` ≥ 0 for a fixed demo
+- 0 HP → lose a stock and respawn; 0 stocks → eliminated
 
 ## For humans
 

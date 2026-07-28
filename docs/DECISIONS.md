@@ -4,6 +4,12 @@ Add newest entries at the top. Keep each entry short. Agents must not reverse a 
 
 ---
 
+## 2026-07-28 — HP + stocks; last fighter standing
+
+- **Decision:** Each player has **HP** (`Health.max_health`, default 3) and **stocks** (default 3). Damage reduces HP; at 0 HP lose 1 stock, refill HP, respawn. At 0 stocks → eliminated. **Win:** last non-eliminated player (enforced later if needed; state is tracked now).
+- **Why:** Clear classroom HUD (`s3 ###`); hazards/melee/bullets share `take_damage()`.
+- **Melee:** `MeleeHitbox` Area2D enabled briefly when `AbilitySet.can("melee")`.
+
 ## 2026-07-28 — Hazards deal damage ticks (not instant KO)
 
 - **Decision:** Red hazard tiles apply **periodic damage ticks** via `Area2D` → `PlayerController.take_damage()`.
@@ -63,7 +69,7 @@ Add newest entries at the top. Keep each entry short. Agents must not reverse a 
 Record the choice here when implemented:
 
 1. ~~Viewport resolution~~ → **320×180** (see above)
-2. Damage model: stocks vs HP bar
+2. ~~Damage model~~ → **HP + stocks** (see above)
 3. ~~Hazard behavior~~ → **damage ticks** (see above)
-4. Win condition: last stock standing vs first to N KOs
+4. ~~Win condition~~ → **last fighter standing** (see above)
 5. Whether power-up re-pickup stacks or refreshes (lean: refresh)
