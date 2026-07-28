@@ -4,6 +4,11 @@ Add newest entries at the top. Keep each entry short. Agents must not reverse a 
 
 ---
 
+## 2026-07-28 — Battle smoke tests are headless-only
+
+- **Decision:** Projectile / power-up / mining / sprite / damage smokes in `Battle.gd` run only when `DisplayServer` is headless. Power-up smoke clears buffs afterward.
+- **Why:** The speed-buff smoke left a cyan tint on P1 for ~30s in normal play.
+
 ## 2026-07-28 — Hide builtin squares; gate run/movement
 
 - **Decision:** `CharacterLibrary.include_builtin_placeholders` defaults **false** (square_* folders kept on disk). Horizontal movement requires a `run` anim with ≥ 2 frames (same gating rule as other moves).

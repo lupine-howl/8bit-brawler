@@ -27,12 +27,14 @@ func _ready() -> void:
 		_legacy_bg.visible = false
 	_build_arena_and_place_players()
 	_hud.call("bind_players", _players_root.get_children())
-	var active := _active_players()
-	if active.size() > 0:
-		_smoke_test_projectile(active[0])
-		_smoke_test_powerup(active[0])
-		_smoke_test_mining()
-		_smoke_test_sprites(active[0])
+	# Smokes are headless-only (a leftover speed buff was tinting P1 cyan in normal play).
+	if DisplayServer.get_name() == "headless":
+		var active := _active_players()
+		if active.size() > 0:
+			_smoke_test_projectile(active[0])
+			_smoke_test_powerup(active[0])
+			_smoke_test_mining()
+			_smoke_test_sprites(active[0])
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -146,7 +148,7 @@ func _build_arena_and_place_players() -> void:
 	_powerup_spawner.call("clear_pickups")
 	_powerup_spawner.call("start_spawning")
 	_configure_camera()
-	if active_list.size() > 0:
+	if DisplayServer.get_name() == "headless" and active_list.size() > 0:
 		_smoke_test_damage(active_list[0])
 	var used_seed: int = int(_level_generator.get("last_seed_used"))
 	var world: Rect2 = _level_generator.call("get_world_rect")
@@ -205,6 +207,15 @@ func _smoke_test_powerup(player: Node) -> void:
 	assert(str(player.call("active_buff_codes")).contains("S"))
 	player.call("apply_buff", &"speed", 30.0)
 	assert(str(player.call("active_buff_codes")).contains("S"))
+	# Clear so a leftover cyan speed tint cannot leak into the real match.
+	if player.has_method("reset_for_match"):
+		player.call("reset_for_match")
+	var gm: Node = get_node_or_null("/root/GameManager")
+	if gm != null:
+		var data: Resource = gm.call("get_selection", int(player.get("player_index")))
+		if data != null and player.has_method("apply_character_data"):
+			player.call("apply_character_data", data)
+	assert(str(player.call("active_buff_codes")) == "")
 	print("PowerUp smoke OK")
 
 
