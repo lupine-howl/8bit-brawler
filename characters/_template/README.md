@@ -1,33 +1,24 @@
-# Character template — **not a playable fighter**
+# Character template (copy me)
 
 Copy this folder into **`characters/custom/`** when adding a student character.  
-It is **never** auto-loaded from here.
+Do **not** register `_template` itself — it is never auto-loaded.
 
 ## Quick start
 
 1. Copy `_template/` → `characters/custom/<your_fighter_id>/`
 2. Edit `character.tres`:
-   - `id`, `display_name`, `primary_color`
-   - `folder_path` = `res://characters/custom/<your_fighter_id>`
-3. Open **`sprites/frames.tres`** (SpriteFrames editor)
-   - For `idle`, `run`, `jump`, `fall`, `shoot`, `melee`, `hurt`, `win`:
-     - add frames (PNGs or a sprite sheet)
-     - set **Speed (FPS)** and **Loop**
-4. Press **F5** — the fighter is **autoloaded**. No CharacterLibrary array step.
+   - `display_name`, `primary_color`
+3. Open `sprites/frames.tres` and replace frames / set FPS / loop
+4. Press **F5** — the fighter is **autoloaded**. Folder name becomes `id`.
 
-See [docs/STUDENT_GUIDE.md](../../docs/STUDENT_GUIDE.md).
+## SpriteFrames tips
 
-## Animation names (must match)
+- Keep animation names exact: `idle`, `run`, `jump`, `fall`, `shoot`, `melee`, `hurt`, `win`
+- Draw facing **right** (game flips for left)
+- Import → Filter = **Nearest** for pixel art
+- Use “Add frames from sprite sheet” for strip PNGs
 
-| Name | Typical loop | Notes |
-|------|--------------|--------|
-| `idle` | yes | Standing / default |
-| `run` | yes | Ground movement |
-| `jump` | no | Jump ascent |
-| `fall` | yes | Falling |
-| `shoot` | no | Ranged attack |
-| `melee` | no | Melee attack |
-| `hurt` | no | Optional |
-| `win` | yes | Optional |
+## Without frames.tres
 
-Draw sprites facing **right**. Ability gating is still deferred (all moves work in V1).
+If you only drop `sprites/<anim>.png` files, the game builds one-frame animations.
+If there are no sprites, you get a colored square from `primary_color`.

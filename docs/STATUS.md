@@ -36,7 +36,7 @@
 
 ## Playtest notes
 
-- Copy `characters/_template/` → `characters/custom/<id>/`, edit frames; **auto-loaded** (no CharacterLibrary array edit)
+- Copy `characters/_template/` → `characters/custom/<id>/`, edit name/color/frames; **auto-loaded** (`id`/`folder_path` inferred)
 - Join with any action; first **ready** starts **20s** countdown (or all 4 ready)
 - Inactive players can Jump mid-match to late-join with a random unused fighter
 - Camera follows the group; F1 new arena; Esc menu

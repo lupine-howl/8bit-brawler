@@ -4,6 +4,11 @@ Add newest entries at the top. Keep each entry short. Agents must not reverse a 
 
 ---
 
+## 2026-07-28 — Infer custom fighter id + folder_path from folder
+
+- **Decision:** For `characters/custom/<folder>/`, `CharacterLibrary` always sets `id` = folder name and `folder_path` = that folder. Students only edit `display_name` / `primary_color` (plus sprites).
+- **Why:** Asking students to re-type paths and ids was redundant and error-prone once drop-in autoload existed.
+
 ## 2026-07-28 — Autoload student fighters from `characters/custom/`
 
 - **Decision:** Student characters live under **`res://characters/custom/<id>/`** with a `character.tres`. `CharacterLibrary` scans that folder at startup and appends them. Built-in `square_*` stay in the library scene export. `_template` is never scanned.
