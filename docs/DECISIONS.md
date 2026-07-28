@@ -4,6 +4,12 @@ Add newest entries at the top. Keep each entry short. Agents must not reverse a 
 
 ---
 
+## 2026-07-28 — Student character template (`slice-11`)
+
+- **Decision:** Ship `characters/_template/` with named placeholder PNGs (`idle`, `run`, `jump`, `fall`, `shoot`, `melee`, `hurt`, `win`) and a non-playable `character.tres`. Students **copy** the folder; `_template` is never registered in `CharacterLibrary`.
+- **Why:** Clear drop-in contract for class art before sprite playback / ability gating (`slice-12`).
+- **Implications:** V1 still draws colored squares from `primary_color`; sprites document the anim contract.
+
 ## 2026-07-28 — Melee mining of platform tiles
 
 - **Decision:** Melee swings also hit **mineable** brown platform tiles. Each tile fades over hits and breaks after **3** swings. World-border slabs are not mineable. Hits resolve via a **short physics shape query + cell probe** (not a lingering Area2D), and bullets despawn using the **3×3 world bounds** (not the old 320px edge).

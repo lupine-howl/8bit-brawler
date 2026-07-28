@@ -181,15 +181,16 @@ Update this file when you start/finish a slice.
 ## Milestone M4 — Student template + future gating
 
 ### slice-11 — Student character template
-- **status:** `todo`
+- **status:** `done`
 - **needs:** slice-09
 - **goal:** Drop-in folder template + guide for sprites/anims.
 - **acceptance:**
-  - [ ] `characters/_template/` with expected anim names
-  - [ ] `docs/STUDENT_GUIDE.md` complete enough for a student to add a fighter
-  - [ ] Placeholder path clearly marked non-production
+  - [x] `characters/_template/` with expected anim names
+  - [x] `docs/STUDENT_GUIDE.md` complete enough for a student to add a fighter
+  - [x] Placeholder path clearly marked non-production
 - **touch:** `characters/_template/**`, student guide
 - **risk:** low
+- **verify:** Folder `characters/_template/sprites/` has idle/run/jump/fall/shoot/melee/hurt/win PNGs; README says do not register; guide Path A/B works.
 
 ### slice-12 — Ability gating stub wired to visuals
 - **status:** `todo`
