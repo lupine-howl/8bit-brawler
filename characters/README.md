@@ -2,14 +2,20 @@
 
 Each fighter lives in `characters/<id>/` with a `character.tres` (`CharacterData`).
 
-V1 placeholders:
+## Template (copy source — not playable)
+
+`characters/_template/` is the **student drop-in template**.  
+Copy it to a new folder; **do not** add `_template/character.tres` to the library.
+
+## V1 placeholders (registered)
 
 - `square_red`, `square_cyan`, `square_yellow`, `square_green`
 
-To add a fighter for class work:
+## Add a fighter
 
-1. Copy a placeholder folder (or `_template` when slice-11 lands).
+1. Copy `characters/_template/` → `characters/<your_id>/` (or copy a square placeholder).
 2. Edit `character.tres` (id, display name, color, folder_path).
-3. Open `scenes/CharacterLibrary.tscn` and append your `.tres` to the `characters` array **or** rely on folder scan fallbacks documented in `docs/STUDENT_GUIDE.md`.
+3. Replace `sprites/*.png` if you have art (keep the filenames).
+4. Open `scenes/CharacterLibrary.tscn` and append your `.tres` to the `characters` array.
 
-See `docs/STUDENT_GUIDE.md` for the full contract.
+Full steps: [docs/STUDENT_GUIDE.md](../docs/STUDENT_GUIDE.md).

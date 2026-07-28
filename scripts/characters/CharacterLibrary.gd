@@ -49,6 +49,7 @@ func register_character(data: Resource) -> void:
 
 
 func _load_builtin_placeholders() -> void:
+	## Never auto-load characters/_template — that folder is a copy source only.
 	var paths := [
 		"res://characters/square_red/character.tres",
 		"res://characters/square_cyan/character.tres",
