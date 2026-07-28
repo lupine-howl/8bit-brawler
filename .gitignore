@@ -1,0 +1,21 @@
+# Godot 4+
+.godot/
+*.translation
+
+# Imports / exports
+.import/
+export.cfg
+export_presets.cfg
+
+# Mono / C# (not used, but harmless)
+.mono/
+data_*/
+mono_crash.*.json
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+*~
+*.swp
+.vscode/
+.idea/
