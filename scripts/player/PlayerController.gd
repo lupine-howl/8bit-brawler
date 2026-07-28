@@ -36,6 +36,8 @@ extends CharacterBody2D
 @export var player_color: Color = Color(0.91, 0.38, 0.29, 1.0)
 
 # Typed loosely so fresh clones work before Godot builds class_name cache.
+const ProjectileScene := preload("res://scenes/Projectile.tscn")
+
 @onready var ability_set: Node = $AbilitySet
 @onready var visual: Node2D = $PlayerVisual
 @onready var health: Node = $Health
@@ -43,6 +45,7 @@ extends CharacterBody2D
 
 var facing: int = 1
 var respawn_position: Vector2 = Vector2.ZERO
+var projectile_container: Node = null
 var _coyote_left: float = 0.0
 var _jump_buffer_left: float = 0.0
 var _melee_cd_left: float = 0.0
@@ -131,6 +134,7 @@ func _handle_combat() -> void:
 		if ability_set.can(&"shoot"):
 			_shoot_cd_left = shoot_cooldown / _bullet_multiplier()
 			visual.play(&"shoot")
+			_spawn_projectile()
 
 
 func _update_coyote(delta: float) -> void:
@@ -206,6 +210,25 @@ func apply_spring(impulse_y: float) -> void:
 	_coyote_left = 0.0
 	_jump_buffer_left = 0.0
 	visual.play(&"jump")
+
+
+func _spawn_projectile() -> void:
+	var bullet := ProjectileScene.instantiate()
+	var parent := projectile_container
+	if parent == null:
+		parent = get_tree().current_scene
+	var mult := _bullet_multiplier()
+	bullet.call(
+		"setup",
+		self,
+		facing,
+		bullet_speed * maxf(mult * 0.85, 1.0),
+		bullet_damage * mult,
+		bullet_lifetime,
+		player_color,
+	)
+	parent.add_child(bullet)
+	bullet.global_position = global_position + Vector2(facing * 10.0, 0.0)
 
 
 func reset_for_match() -> void:

@@ -4,6 +4,11 @@ Add newest entries at the top. Keep each entry short. Agents must not reverse a 
 
 ---
 
+## 2026-07-28 — Projectiles are Area2D bullets in facing direction
+
+- **Decision:** `scenes/Projectile.tscn` + `Projectile.gd`; players spawn into Battle `Projectiles` node.
+- **Why:** Simple teaching hook; uses existing `take_damage()`; speed/damage/lifetime come from player `@export`s (buff mult applies).
+
 ## 2026-07-28 — HP + stocks; last fighter standing
 
 - **Decision:** Each player has **HP** (`Health.max_health`, default 3) and **stocks** (default 3). Damage reduces HP; at 0 HP lose 1 stock, refill HP, respawn. At 0 stocks → eliminated. **Win:** last non-eliminated player (enforced later if needed; state is tracked now).
