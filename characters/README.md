@@ -1,15 +1,15 @@
-# Character folders
+# Characters
 
-| Path | Purpose |
-|------|---------|
+| Path | Role |
+|------|------|
 | `_template/` | Copy source — **not** loaded |
 | `custom/<id>/` | Student fighters — **auto-loaded** |
-| `square_*` | Built-in V1 placeholders |
+| `square_*` | Built-in placeholders |
 
-## Students
+## Student workflow
 
 1. Copy `_template/` → `custom/<your_id>/`
-2. Edit `character.tres` + `sprites/frames.tres`
-3. Run the game — no manual library registration
+2. Edit `character.tres` (`display_name`, `primary_color`) + `sprites/frames.tres`
+3. Run — `id` / `folder_path` come from the folder name
 
 Details: [docs/STUDENT_GUIDE.md](../docs/STUDENT_GUIDE.md) and [custom/README.md](custom/README.md).
