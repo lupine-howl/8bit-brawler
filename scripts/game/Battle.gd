@@ -232,6 +232,11 @@ func _smoke_test_sprites(player: Node) -> void:
 	assert(sprite.flip_h)
 	visual.call("set_facing", -1)
 	assert(not sprite.flip_h)
+	visual.call("play_oneshot", &"melee")
+	assert(bool(visual.call("is_oneshot_playing")))
+	assert(str(visual.get("_current_anim")) == "melee")
+	visual.call("play", &"idle") ## locomotion must not interrupt oneshot
+	assert(str(visual.get("_current_anim")) == "melee")
 	# Restore library selection for the real match.
 	var gm: Node = get_node_or_null("/root/GameManager")
 	if gm != null:

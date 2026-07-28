@@ -18,7 +18,7 @@ Drop an 8-bit fighter into the game — including **animated sprites** — witho
    - **display_name** — start screen label
    - **primary_color** — UI swatch / square fallback color
    - **facing** — `Right` or `Left` (match how your art is drawn)
-   - **y_offset** — nudge sprite up/down vs the hitbox (negative = up)
+   - **y_offset** — nudge sprite up/down vs the hitbox in battle (negative = up; select screen stays centered)
 3. Open **`sprites/frames.tres`** (SpriteFrames editor in Godot)
    - For `idle`, `run`, `jump`, `fall`, `shoot`, `melee`, `hurt`, `win`:
      - add frames (PNGs or **Add frames from sprite sheet**)

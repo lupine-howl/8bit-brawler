@@ -180,14 +180,20 @@ func _handle_combat() -> void:
 	if Input.is_action_just_pressed(_action("melee")) and _melee_cd_left <= 0.0:
 		if ability_set.can(&"melee"):
 			_melee_cd_left = melee_cooldown
-			visual.play(&"melee")
+			if visual.has_method("play_oneshot"):
+				visual.call("play_oneshot", &"melee")
+			else:
+				visual.play(&"melee")
 			melee_hitbox.call("configure", self, melee_damage, melee_range, facing)
 			melee_hitbox.call("strike")
 
 	if Input.is_action_just_pressed(_action("shoot")) and _shoot_cd_left <= 0.0:
 		if ability_set.can(&"shoot"):
 			_shoot_cd_left = shoot_cooldown / _bullet_multiplier()
-			visual.play(&"shoot")
+			if visual.has_method("play_oneshot"):
+				visual.call("play_oneshot", &"shoot")
+			else:
+				visual.play(&"shoot")
 			_spawn_projectile()
 
 
@@ -202,7 +208,8 @@ func _update_coyote(delta: float) -> void:
 func _update_visual_state() -> void:
 	if visual.has_method("set_facing"):
 		visual.call("set_facing", facing)
-	if _melee_cd_left > melee_cooldown - 0.12:
+	# One-shot attack/hurt anims are owned by PlayerVisual until they finish.
+	if visual.has_method("is_oneshot_playing") and bool(visual.call("is_oneshot_playing")):
 		return
 	if _climbing:
 		visual.play(&"run" if absf(velocity.y) > 8.0 or absf(velocity.x) > 8.0 else &"idle")
@@ -284,7 +291,10 @@ func take_damage(amount: float, from_global: Vector2 = Vector2.ZERO) -> void:
 	if not bool(health.call("apply_damage", amount)):
 		return
 	_hurt_invuln_left = 0.45
-	visual.play(&"hurt")
+	if visual.has_method("play_oneshot"):
+		visual.call("play_oneshot", &"hurt")
+	else:
+		visual.play(&"hurt")
 	# Respawn / eliminate handlers already ran if a stock was lost.
 	if _dying or bool(health.get("is_eliminated")) or int(health.get("stocks")) < stocks_before:
 		return
