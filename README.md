@@ -8,7 +8,7 @@ Local 4-player 8-bit brawler for a school project: procedural single-screen aren
 
 1. Install [Godot 4.3+](https://godotengine.org/download) (standard build, not .NET).
 2. Open Godot → **Import** → select this repo’s `project.godot`.
-3. Press **F5** (or Play). The main scene is `scenes/Battle.tscn` (four squares on a test arena).
+3. Press **F5** (or Play). The main scene is `scenes/StartScreen.tscn` (pick fighters, then brawl).
 
 Pixel settings already in the project:
 

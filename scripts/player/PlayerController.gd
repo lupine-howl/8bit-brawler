@@ -49,6 +49,7 @@ const ProjectileScene := preload("res://scenes/Projectile.tscn")
 var facing: int = 1
 var respawn_position: Vector2 = Vector2.ZERO
 var projectile_container: Node = null
+var character_data: Resource = null
 var _coyote_left: float = 0.0
 var _jump_buffer_left: float = 0.0
 var _melee_cd_left: float = 0.0
@@ -313,6 +314,16 @@ func _spawn_projectile() -> void:
 	)
 	parent.add_child(bullet)
 	bullet.global_position = global_position + Vector2(facing * 10.0, 0.0)
+
+
+func apply_character_data(data: Resource) -> void:
+	character_data = data
+	if data == null:
+		return
+	player_color = data.get("primary_color")
+	if visual:
+		visual.set_color(player_color)
+		_update_buff_visual()
 
 
 func reset_for_match() -> void:

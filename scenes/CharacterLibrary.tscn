@@ -1,0 +1,11 @@
+[gd_scene load_steps=6 format=3 uid="uid://c8bitcharlibrary01"]
+
+[ext_resource type="Script" path="res://scripts/characters/CharacterLibrary.gd" id="1_lib"]
+[ext_resource type="Resource" path="res://characters/square_red/character.tres" id="2_red"]
+[ext_resource type="Resource" path="res://characters/square_cyan/character.tres" id="3_cyan"]
+[ext_resource type="Resource" path="res://characters/square_yellow/character.tres" id="4_yellow"]
+[ext_resource type="Resource" path="res://characters/square_green/character.tres" id="5_green"]
+
+[node name="CharacterLibrary" type="Node"]
+script = ExtResource("1_lib")
+characters = Array[Resource]([ExtResource("2_red"), ExtResource("3_cyan"), ExtResource("4_yellow"), ExtResource("5_green")])
