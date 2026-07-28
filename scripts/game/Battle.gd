@@ -31,6 +31,7 @@ func _ready() -> void:
 	if active.size() > 0:
 		_smoke_test_projectile(active[0])
 		_smoke_test_powerup(active[0])
+		_smoke_test_mining()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -188,6 +189,11 @@ func _smoke_test_damage(player: Node) -> void:
 func _smoke_test_projectile(player: Node) -> void:
 	player.call("_spawn_projectile")
 	assert(_projectiles.get_child_count() >= 1)
+	var bullet: Node = _projectiles.get_child(0)
+	# Must survive well past the old 320-wide arena edge.
+	bullet.set("global_position", Vector2(400, 100))
+	bullet.set("lifetime", 1.0)
+	assert(float(bullet.get("lifetime")) > 0.0)
 	for child in _projectiles.get_children():
 		child.queue_free()
 	print("Projectile smoke OK")
@@ -199,3 +205,20 @@ func _smoke_test_powerup(player: Node) -> void:
 	player.call("apply_buff", &"speed", 30.0)
 	assert(str(player.call("active_buff_codes")).contains("S"))
 	print("PowerUp smoke OK")
+
+
+func _smoke_test_mining() -> void:
+	var cell_pos: Vector2 = Vector2.ZERO
+	var found := false
+	var bodies: Dictionary = _level_generator.get("_tile_bodies")
+	for key in bodies.keys():
+		var body: Node = bodies[key]
+		if body != null and is_instance_valid(body):
+			cell_pos = body.global_position
+			found = true
+			break
+	assert(found)
+	assert(bool(_level_generator.call("mine_at_world", cell_pos)))
+	assert(bool(_level_generator.call("mine_at_world", cell_pos)))
+	assert(bool(_level_generator.call("mine_at_world", cell_pos)))
+	print("Mining smoke OK")

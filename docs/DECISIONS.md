@@ -6,8 +6,8 @@ Add newest entries at the top. Keep each entry short. Agents must not reverse a 
 
 ## 2026-07-28 — Melee mining of platform tiles
 
-- **Decision:** Melee swings also hit **mineable** brown platform tiles. Each tile fades over hits and breaks after **3** swings. World-border slabs are not mineable.
-- **Why:** Lets stuck players dig a path without regenerating the arena.
+- **Decision:** Melee swings also hit **mineable** brown platform tiles. Each tile fades over hits and breaks after **3** swings. World-border slabs are not mineable. Hits resolve via a **short physics shape query + cell probe** (not a lingering Area2D), and bullets despawn using the **3×3 world bounds** (not the old 320px edge).
+- **Why:** Lets stuck players dig a path without regenerating the arena. Area2D overlap was unreliable for static tiles and could read as long-range; projectiles were dying at x>336.
 
 ## 2026-07-28 — Minimum walk clearance between shelves
 
