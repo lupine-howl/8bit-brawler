@@ -170,25 +170,30 @@ func _add_mountain(on_left: bool) -> void:
 
 
 func _add_tall_ladder(on_left: bool) -> void:
-	## Tall climb near a side wall with a top landing shelf.
-	var height := _rng.randi_range(7, 10)
-	var col := _rng.randi_range(2, 4) if on_left else _rng.randi_range(COLS - 5, COLS - 3)
-	var top_row: int = _ground_row - height
-	if top_row < 3:
-		top_row = 3
-		height = _ground_row - top_row
+	## Tall climb near a side wall; ladder sits beside the landing shelf.
+	var land_row: int = _ground_row - _rng.randi_range(7, 10)
+	if land_row < 3:
+		land_row = 3
+	var land_c0: int = _rng.randi_range(2, 4) if on_left else _rng.randi_range(COLS - 6, COLS - 4)
+	var land_c1: int = land_c0 + 2
+	land_c1 = mini(land_c1, COLS - 2)
+	_place_span(land_c0, land_c1, land_row, false)
+	# Prefer the inward face so the climb feeds into the arena.
+	var side_cols: Array[int] = []
+	if on_left:
+		side_cols.assign([land_c1 + 1, land_c0 - 1, land_c1 + 2])
+	else:
+		side_cols.assign([land_c0 - 1, land_c1 + 1, land_c0 - 2])
+	var top: int = land_row
+	var height: int = _ground_row - top
 	if height < 4:
 		return
-	if not _column_air_free(col, top_row, height):
-		# Nudge inward once if the mountain already filled the edge.
-		col = col + 2 if on_left else col - 2
-		if not _column_air_free(col, top_row, height):
+	for c in side_cols:
+		if c < 1 or c >= COLS - 1:
+			continue
+		if _column_air_free(c, top, height):
+			_add_ladder(c, top, height)
 			return
-	_add_ladder(col, top_row, height)
-	var land_c0: int = clampi(col - 1, 1, COLS - 4)
-	var land_c1: int = clampi(col + 1, land_c0 + 1, COLS - 2)
-	# Landing is reached via this ladder — no extra accessibility pass needed.
-	_place_span(land_c0, land_c1, top_row - 1, false)
 
 
 func _build_floating_platforms() -> void:
@@ -256,24 +261,27 @@ func _make_span_reachable(span: Dictionary) -> void:
 
 	match choice:
 		0:
-			_add_access_ladder(mid, row, support)
+			_add_access_ladder(c0, c1, row, support)
 		1:
 			_add_access_spring(mid, support, c0, c1)
 		_:
 			_add_access_steps(mid, row, support)
 
 
-func _add_access_ladder(col: int, platform_row: int, support_row: int) -> void:
-	var top: int = platform_row + 1
+func _add_access_ladder(span_c0: int, span_c1: int, platform_row: int, support_row: int) -> void:
+	## Climb beside the shelf (not under it) so you can step onto the top.
+	var top: int = platform_row
 	var height: int = support_row - top
 	if height < 2:
 		return
-	var place_col := col
-	for offset in [0, -1, 1, -2, 2]:
-		var c: int = clampi(col + offset, 1, COLS - 2)
+	var candidates: Array[int] = [
+		span_c0 - 1, span_c1 + 1, span_c0 - 2, span_c1 + 2,
+	]
+	for c in candidates:
+		if c < 1 or c >= COLS - 1:
+			continue
 		if _column_air_free(c, top, height):
-			place_col = c
-			_add_ladder(place_col, top, height)
+			_add_ladder(c, top, height)
 			return
 
 
@@ -463,23 +471,47 @@ func _place_hazards() -> void:
 	var count := _rng.randi_range(hazard_count_min, hazard_count_max)
 	var placed := 0
 	var attempts := 0
-	while placed < count and attempts < 40:
+	while placed < count and attempts < 50:
 		attempts += 1
-		var c := _rng.randi_range(2, COLS - 3)
+		var width := _roll_hazard_width()
+		var c := _rng.randi_range(2, COLS - width - 2)
 		var r := _rng.randi_range(4, _ground_row)
-		if not _solid[r][c]:
-			continue
-		if r - 1 < 0 or _solid[r - 1][c]:
-			continue
-		var key := Vector2i(c, r)
-		if _hazard_tiles.has(key) or _spring_tiles.has(key) or _ladder_tiles.has(key):
-			continue
 		# Keep side mountains / tall climbs clear of cheap chip damage.
-		if c <= 5 or c >= COLS - 6:
+		if c <= 5 or c + width - 1 >= COLS - 6:
 			continue
-		_hazard_tiles[key] = true
-		_add_hazard_tile(c, r)
+		if not _hazard_span_clear(c, r, width):
+			continue
+		for dc in range(width):
+			_hazard_tiles[Vector2i(c + dc, r)] = true
+		_add_hazard_span(c, r, width)
 		placed += 1
+
+
+func _roll_hazard_width() -> int:
+	## 2–5 tiles; smaller widths are more common.
+	var roll := _rng.randf()
+	if roll < 0.45:
+		return 2
+	if roll < 0.75:
+		return 3
+	if roll < 0.92:
+		return 4
+	return 5
+
+
+func _hazard_span_clear(col: int, row: int, width: int) -> bool:
+	for dc in range(width):
+		var c: int = col + dc
+		if c < 0 or c >= COLS or row < 0 or row >= ROWS:
+			return false
+		if not _solid[row][c]:
+			return false
+		if row - 1 >= 0 and _solid[row - 1][c]:
+			return false
+		var key := Vector2i(c, row)
+		if _hazard_tiles.has(key) or _spring_tiles.has(key) or _ladder_tiles.has(key):
+			return false
+	return true
 
 
 func _place_bonus_springs() -> void:
@@ -628,31 +660,32 @@ func _add_platform_tile(col: int, row: int, color: Color) -> void:
 	_generated_root.add_child(body)
 
 
-func _add_hazard_tile(col: int, row: int) -> void:
-	var root := Node2D.new()
-	root.position = Vector2((col + 0.5) * TILE, (row + 0.5) * TILE)
-	root.z_index = 1
-	_generated_root.add_child(root)
-
-	var visual := ColorRect.new()
-	visual.size = Vector2(TILE, TILE)
-	visual.position = Vector2(-TILE * 0.5, -TILE * 0.5)
-	visual.color = Palette.HAZARD_RED
-	root.add_child(visual)
-
+func _add_hazard_span(col: int, row: int, width_tiles: int) -> void:
+	var width_px := float(width_tiles * TILE)
 	var hurt := Area2D.new()
 	hurt.set_script(HazardScript)
 	hurt.set("damage", hazard_damage)
 	hurt.set("tick_interval", hazard_tick_interval)
+	hurt.position = Vector2((col + width_tiles * 0.5) * TILE, (row + 0.5) * TILE)
+	hurt.z_index = 1
+	_generated_root.add_child(hurt)
+
+	for i in range(width_tiles):
+		var visual := ColorRect.new()
+		visual.size = Vector2(TILE, TILE)
+		visual.position = Vector2(-width_px * 0.5 + i * TILE, -TILE * 0.5)
+		visual.color = Palette.HAZARD_RED
+		hurt.add_child(visual)
+
 	var hurt_shape := CollisionShape2D.new()
 	var hurt_rect := RectangleShape2D.new()
-	hurt_rect.size = Vector2(TILE - 1, TILE + 2)
+	hurt_rect.size = Vector2(width_px - 1, TILE + 2)
 	hurt_shape.shape = hurt_rect
 	hurt.add_child(hurt_shape)
-	root.add_child(hurt)
 
 
 func _add_springboard(col: int, row: int, width_tiles: int = 2) -> void:
+	## Dark pink pad top is flush with the platform surface (recessed, not a tall cap).
 	var width_px := float(width_tiles * TILE)
 	var root := Node2D.new()
 	root.position = Vector2((col + width_tiles * 0.5) * TILE, row * TILE)
@@ -660,13 +693,13 @@ func _add_springboard(col: int, row: int, width_tiles: int = 2) -> void:
 	_generated_root.add_child(root)
 
 	var board := ColorRect.new()
-	board.size = Vector2(width_px - 2, 4)
-	board.position = Vector2(-(width_px - 2) * 0.5, -5)
+	board.size = Vector2(width_px - 2, 3)
+	board.position = Vector2(-(width_px - 2) * 0.5, 0)
 	board.color = Palette.SPRING_PINK
 	root.add_child(board)
 	var lip := ColorRect.new()
-	lip.size = Vector2(width_px - 4, 2)
-	lip.position = Vector2(-(width_px - 4) * 0.5, -7)
+	lip.size = Vector2(width_px - 4, 1)
+	lip.position = Vector2(-(width_px - 4) * 0.5, 0)
 	lip.color = Palette.SPRING_PINK.lightened(0.15)
 	root.add_child(lip)
 
@@ -675,9 +708,9 @@ func _add_springboard(col: int, row: int, width_tiles: int = 2) -> void:
 	spring.set("spring_strength", spring_strength)
 	var spring_shape := CollisionShape2D.new()
 	var spring_rect := RectangleShape2D.new()
-	spring_rect.size = Vector2(width_px - 2, 6)
+	spring_rect.size = Vector2(width_px - 2, 5)
 	spring_shape.shape = spring_rect
-	spring_shape.position = Vector2(0, -4)
+	spring_shape.position = Vector2(0, -1)
 	spring.add_child(spring_shape)
 	root.add_child(spring)
 
