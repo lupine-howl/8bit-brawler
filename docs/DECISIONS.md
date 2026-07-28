@@ -4,6 +4,11 @@ Add newest entries at the top. Keep each entry short. Agents must not reverse a 
 
 ---
 
+## 2026-07-28 — Ladder sides, flush springs, pulsing hazards
+
+- **Decision:** Access ladders sit **beside** shelves (not under their center) so climbers can step off. Springboards are recessed so the dark pink pad is **flush** with the platform top. Hazards are **2–5 tiles wide** (smaller more likely) and **pulse** red/orange.
+- **Why:** Centered ladders blocked exits; raised trampolines read as tall caps; 1-tile static hazards were easy to miss.
+
 ## 2026-07-28 — Accessible arenas, unique avatars, late join
 
 - **Decision:** Static platforms are **1-tile-high brown** blocks (no green layer). Generator always adds randomized side **mountain/hill** and/or **tall ladder** vertical access, then ensures every floating shelf has a path (ladder, spring, steps, or normal jump). Some shelves may require a spring or jump buff. Select timer: first ready starts **20s**; match starts when the timer ends or all **4** seats are ready (not when only the joined subset is ready). Mid-match, an inactive player can **Jump** to late-join with a **random unused** avatar. Title screen + late join enforce **unique** character picks.
