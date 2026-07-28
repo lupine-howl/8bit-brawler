@@ -4,7 +4,7 @@
 |------|------|
 | `_template/` | Copy source — **not** loaded |
 | `custom/<id>/` | Student fighters — **auto-loaded** |
-| `square_*` | Built-in placeholders |
+| `square_*` | Color placeholders — **disabled** (toggle `include_builtin_placeholders` on CharacterLibrary) |
 
 ## Student workflow
 

@@ -33,7 +33,7 @@ Drop an 8-bit fighter into the game — including **animated sprites** — witho
 | Anim | Loop? | Unlocks / when it plays |
 |------|-------|-------------------------|
 | `idle` | yes | Standing (presentation) |
-| `run` | yes | Moving on ground (presentation) |
+| `run` | yes | **Move left/right** (2+ frames required) |
 | `jump` | no | **Jump** (2+ frames required) |
 | `double_jump` | no | **Double jump** (2+ frames required) |
 | `fall` | yes | Falling (presentation) |
@@ -55,6 +55,7 @@ Moves unlock from your SpriteFrames:
 
 | Ability | Required anim |
 |---------|----------------|
+| Move (left/right) | `run` |
 | Jump | `jump` |
 | Double jump | `double_jump` |
 | Climb | `climb` |
@@ -90,7 +91,7 @@ Moves unlock from your SpriteFrames:
 
 | Location | Loaded? |
 |----------|---------|
-| `characters/square_*` | Yes — built-in placeholders |
+| `characters/square_*` | **No** — kept on disk, disabled (`include_builtin_placeholders`) |
 | `characters/custom/<id>/` | Yes — **automatic** scan (`id` + `folder_path` inferred) |
 | `characters/_template/` | **No** — copy source only |
 
