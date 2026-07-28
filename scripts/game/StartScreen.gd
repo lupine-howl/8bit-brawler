@@ -35,7 +35,9 @@ func _process(delta: float) -> void:
 	if not _timer_active:
 		return
 	_timer_left = maxf(_timer_left - delta, 0.0)
-	_refresh_ui()
+	# Only refresh the timer text each tick — full UI refresh restarts idle previews.
+	if _timer_active:
+		_timer_label.text = "Start in %d…" % int(ceil(_timer_left))
 	if _timer_left <= 0.0:
 		_finish_select_window()
 
@@ -233,10 +235,13 @@ func _action(player_index: int, suffix: String) -> StringName:
 
 func _smoke_test_idle_preview() -> void:
 	## Verify select preview can play idle from template frames.
+	## Battle y_offset must not move the portrait out of the slot.
 	var data_script: Script = load("res://scripts/characters/CharacterData.gd") as Script
 	var data: Resource = data_script.new() as Resource
+	data.set("id", "_preview_smoke")
 	data.set("folder_path", "res://characters/_template")
 	data.set("primary_color", Color(0.7, 0.7, 0.8))
+	data.set("y_offset", -24.0)
 	var preview := get_node_or_null("UI/Swatches/P1")
 	assert(preview != null)
 	preview.call("set_character", data)
@@ -244,5 +249,6 @@ func _smoke_test_idle_preview() -> void:
 	assert(sprite != null and sprite.visible)
 	assert(sprite.sprite_frames != null and sprite.sprite_frames.has_animation(&"idle"))
 	assert(sprite.is_playing())
+	assert(is_equal_approx(sprite.position.y, 0.0))
 	_refresh_previews()
 	print("StartScreen idle preview smoke OK")
