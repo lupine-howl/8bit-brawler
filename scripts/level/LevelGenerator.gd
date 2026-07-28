@@ -15,6 +15,9 @@ const BORDER := 2 # solid world-boundary thickness in tiles
 const JUMP_REACH_Y := 3 # tiles a normal jump can clear
 const JUMP_REACH_X := 4
 const SPRING_REACH_Y := 6
+## Empty tiles required above a walkable shelf so a 12px fighter fits (2 tiles
+## ≈ 16px) with one tile of breathing room — also keeps ladder exits usable.
+const MIN_WALK_CLEARANCE := 3
 
 const HazardScript := preload("res://scripts/level/HazardBlock.gd")
 const SpringScript := preload("res://scripts/level/SpringBoard.gd")
@@ -247,10 +250,13 @@ func _add_tall_ladder(on_left: bool) -> void:
 func _add_tall_ladder_at(near_col: int) -> void:
 	## Tall climb; ladder sits beside the landing shelf.
 	var land_row: int = _ground_row - _rng.randi_range(10, 18)
-	if land_row < BORDER + 3:
-		land_row = BORDER + 3
+	if land_row < BORDER + MIN_WALK_CLEARANCE + 1:
+		land_row = BORDER + MIN_WALK_CLEARANCE + 1
 	var land_c0: int = clampi(near_col - 1, BORDER, COLS - BORDER - 4)
 	var land_c1: int = mini(land_c0 + 2, COLS - BORDER - 1)
+	# Landing needs standable headroom even though it isn't a tracked floater.
+	if not _span_has_player_clearance(land_c0, land_c1, land_row):
+		return
 	_place_span(land_c0, land_c1, land_row, false)
 	var side_cols: Array[int] = []
 	side_cols.assign([land_c1 + 1, land_c0 - 1, land_c1 + 2, land_c0 - 2])
@@ -273,7 +279,7 @@ func _build_floating_platforms() -> void:
 	while placed < count and attempts < 200:
 		attempts += 1
 		var width := _rng.randi_range(3, 7)
-		var row := _rng.randi_range(BORDER + 4, _ground_row - 3)
+		var row := _rng.randi_range(BORDER + 4 + MIN_WALK_CLEARANCE, _ground_row - 3)
 		var col := _rng.randi_range(BORDER + 1, COLS - BORDER - width - 1)
 		if not _rect_free(col, row, width, 1):
 			continue
@@ -281,6 +287,9 @@ func _build_floating_platforms() -> void:
 		var support := _nearest_support_below(col + width / 2, row)
 		var dy: int = support - row
 		if dy > SPRING_REACH_Y + 1:
+			continue
+		# Skip cramped stacks even if rect_free raced another shelf.
+		if not _span_has_player_clearance(col, col + width - 1, row):
 			continue
 		_place_span(col, col + width - 1, row, true)
 		placed += 1
@@ -489,6 +498,9 @@ func _place_span(c0: int, c1: int, row: int, track: bool) -> void:
 		var tmp := c0
 		c0 = c1
 		c1 = tmp
+	# Tracked shelves (floaters / bridges) must leave room for a standing player.
+	if track and not _span_has_player_clearance(c0, c1, row):
+		return
 	for c in range(c0, c1 + 1):
 		if not _solid[row][c]:
 			_place_solid_tile(c, row)
@@ -747,9 +759,49 @@ func _rect_free(col: int, row: int, width: int, height: int) -> bool:
 				return false
 			if _solid[r][c]:
 				return false
-			if r - 1 >= 0 and _solid[r - 1][c]:
-				return false
 			if _ladder_tiles.has(Vector2i(c, r)):
+				return false
+			# Enough empty tiles above to stand / walk through.
+			for up in range(1, MIN_WALK_CLEARANCE + 1):
+				var ru: int = r - up
+				if ru < 0 or ru >= ROWS:
+					return false
+				if _solid[ru][c]:
+					return false
+			# Don't sit so close above another shelf that *it* loses headroom.
+			for down in range(1, MIN_WALK_CLEARANCE + 1):
+				var rd: int = r + down
+				if rd < 0 or rd >= ROWS:
+					break
+				if _is_surface(c, rd):
+					return false
+	return true
+
+
+func _span_has_player_clearance(c0: int, c1: int, row: int) -> bool:
+	## True when every column of the shelf has MIN_WALK_CLEARANCE air above
+	## and won't crush headroom of a surface below.
+	if row < BORDER + MIN_WALK_CLEARANCE or row >= ROWS:
+		return false
+	for c in range(c0, c1 + 1):
+		if c < 0 or c >= COLS:
+			return false
+		if _solid[row][c]:
+			# Already filled (e.g. mountain peak) — only require air above.
+			for up in range(1, MIN_WALK_CLEARANCE + 1):
+				var ru: int = row - up
+				if ru < 0 or _solid[ru][c]:
+					return false
+			continue
+		for up in range(1, MIN_WALK_CLEARANCE + 1):
+			var ru2: int = row - up
+			if ru2 < 0 or _solid[ru2][c]:
+				return false
+		for down in range(1, MIN_WALK_CLEARANCE + 1):
+			var rd: int = row + down
+			if rd >= ROWS:
+				break
+			if _is_surface(c, rd):
 				return false
 	return true
 
