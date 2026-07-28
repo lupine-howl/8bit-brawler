@@ -4,6 +4,11 @@ Add newest entries at the top. Keep each entry short. Agents must not reverse a 
 
 ---
 
+## 2026-07-28 — Select preview ignores y_offset; oneshot attack anims
+
+- **Decision:** Character select portraits stay centered (ignore battle `y_offset`, scale-to-fit). `PlayerVisual.play_oneshot` locks melee/shoot/hurt until the anim duration ends so locomotion cannot overwrite them.
+- **Why:** Battle offsets pushed portraits out of the select slot; a 0.12s melee lock was shorter than real attack anims (and shoot had no lock).
+
 ## 2026-07-28 — Character facing, y_offset, select-screen idle
 
 - **Decision:** `CharacterData` exposes `facing` (Right/Left) and `y_offset`. `PlayerVisual` flips relative to art facing and offsets the sprite. Start screen previews play `idle` via `CharacterSelectPreview` when SpriteFrames exist.

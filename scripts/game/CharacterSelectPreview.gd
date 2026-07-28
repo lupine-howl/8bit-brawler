@@ -1,11 +1,14 @@
 extends Node2D
 ## Start-screen fighter preview: idle SpriteFrames when available, else color square.
+## Battle y_offset is ignored here so the portrait stays centered in the slot.
 
 const SQUARE_SIZE := 12.0
+const PREVIEW_HEIGHT := 16.0
 
 var _polygon: Polygon2D
 var _sprite: AnimatedSprite2D
 var _color: Color = Color(0.5, 0.5, 0.5, 1.0)
+var _shown_id: String = ""
 
 
 func _ready() -> void:
@@ -30,6 +33,12 @@ func _ready() -> void:
 
 
 func set_character(data: Resource) -> void:
+	var cid := ""
+	if data != null:
+		cid = str(data.get("id"))
+	if cid == _shown_id and (_sprite.visible or _polygon.visible):
+		return
+	_shown_id = cid
 	if data == null:
 		_show_square(Color(0.3, 0.3, 0.35, 1.0))
 		return
@@ -41,8 +50,8 @@ func set_character(data: Resource) -> void:
 	_polygon.visible = false
 	_sprite.visible = true
 	_sprite.sprite_frames = frames
-	_sprite.scale = Vector2.ONE
-	_sprite.position = Vector2(0.0, CharacterData.sprite_y_offset(data))
+	_sprite.position = Vector2.ZERO
+	_sprite.scale = _fit_scale(frames)
 	# Present facing right on the select screen.
 	_sprite.flip_h = not CharacterData.art_faces_right(data)
 	_sprite.play(&"idle")
@@ -55,6 +64,17 @@ func set_slot_state(is_ready: bool, is_joined: bool) -> void:
 		modulate = Color(1, 1, 1, 0.55)
 	else:
 		modulate = Color(1, 1, 1, 0.25)
+
+
+func _fit_scale(frames: SpriteFrames) -> Vector2:
+	var tex: Texture2D = frames.get_frame_texture(&"idle", 0)
+	if tex == null:
+		return Vector2.ONE
+	var h := float(tex.get_height())
+	if h <= PREVIEW_HEIGHT:
+		return Vector2.ONE
+	var s := PREVIEW_HEIGHT / h
+	return Vector2(s, s)
 
 
 func _show_square(color: Color) -> void:
