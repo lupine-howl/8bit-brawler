@@ -1,8 +1,6 @@
-[gd_scene load_steps=2 format=3 uid="uid://c8bitcharlibrary01"]
+[gd_scene format=3 uid="uid://dw3w4eqb80fa0"]
 
-[ext_resource type="Script" path="res://scripts/characters/CharacterLibrary.gd" id="1_lib"]
+[ext_resource type="Script" uid="uid://dhe25ixbfebbc" path="res://scripts/characters/CharacterLibrary.gd" id="1_lib"]
 
-[node name="CharacterLibrary" type="Node"]
+[node name="CharacterLibrary" type="Node" unique_id=1877847132]
 script = ExtResource("1_lib")
-include_builtin_placeholders = false
-characters = Array[Resource]([])

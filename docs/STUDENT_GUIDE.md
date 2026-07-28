@@ -21,8 +21,8 @@ Drop an 8-bit fighter into the game — including **animated sprites** — witho
    - **y_offset** — nudge sprite up/down vs the hitbox in battle (negative = up; select screen stays centered)
 3. Open **`sprites/frames.tres`** (SpriteFrames editor in Godot)
    - For each anim you want:
-     - add **at least 2 frames** to unlock that move (see gating below)
-     - set **Speed (FPS)** and **Loop**
+	 - add **at least 2 frames** to unlock that move (see gating below)
+	 - set **Speed (FPS)** and **Loop**
 4. Press **F5**. Your fighter is **autoloaded** onto the start screen — idle plays in the selector when frames exist.
 
 > Do **not** leave your fighter in `_template/`. Always copy into `characters/custom/`.  
