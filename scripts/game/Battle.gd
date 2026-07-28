@@ -581,3 +581,15 @@ func _smoke_test_mining() -> void:
 	assert(bool(_level_generator.call("mine_at_world", cell_pos)))
 	assert(bool(_level_generator.call("mine_at_world", cell_pos)))
 	print("Mining smoke OK")
+	_smoke_test_bottom_hazard()
+
+
+func _smoke_test_bottom_hazard() -> void:
+	var generated: Node = _level_generator.get_node_or_null("Generated")
+	assert(generated != null)
+	var bottom: Node = generated.get_node_or_null("BottomHazard")
+	assert(bottom != null)
+	assert(bottom is Area2D)
+	var hazards: Dictionary = _level_generator.get("_hazard_tiles")
+	assert(hazards.has(Vector2i(0, 65)) or hazards.has(Vector2i(0, 64)))
+	print("Bottom hazard smoke OK")
