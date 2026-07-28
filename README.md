@@ -34,6 +34,7 @@ F5 loads four colored squares on a **procedural** arena (brown/green/white platf
 
 - Top HUD: stocks + HP pips (`P1 s3 ###`)
 - Melee: P1 `J`, P2 `,`, P3 `C`, P4 `[` (or gamepad X)
+- Shoot: P1 `K`, P2 `.`, P3 `V`, P4 `]` (or gamepad B)
 - Bottom: seed; **F1** new layout; set `Battle.arena_seed` ≥ 0 for a fixed demo
 - 0 HP → lose a stock and respawn; 0 stocks → eliminated
 

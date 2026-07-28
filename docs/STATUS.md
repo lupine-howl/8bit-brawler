@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-07-28  
 **Current milestone:** M2 — Combat + power-ups  
-**Next slice:** `slice-07` — Projectiles  
+**Next slice:** `slice-08` — Power-up spawner  
 **Active engine project:** Godot 4.3 — `scenes/Battle.tscn`
 
 ## Snapshot
@@ -14,8 +14,8 @@
 | 4-player input | Done |
 | Placeholder players | Done |
 | Procedural arena | Done |
-| Combat | HP + stocks + melee hitboxes; shoot still stub |
-| Power-ups | Buff timers API only |
+| Combat | HP/stocks, melee, **projectiles** |
+| Power-ups | Buff timers API only (spawner next) |
 | Character library | Not started |
 | Start screen | Not started |
 | Student template | Stub guide only |
@@ -23,16 +23,15 @@
 
 ## Recently completed
 
-- `slice-06`: `Health`, `MeleeHitbox`, Battle life HUD, KO/respawn/eliminate
-- `slice-05`: procedural arena
-- `slice-04`…`slice-00`: prior M0/M1 work
+- `slice-07`: Projectile scene + shoot spawn path
+- `slice-06`: Health, melee, life HUD
+- `slice-05`…`slice-00`: prior work
 
 ## Blockers
 
-- None
+- None (note: `slice-07` PR targets / stacks on `slice-06` if #7 not merged yet)
 
 ## Playtest notes
 
-- Top HUD: `P1 s3 ###` (stocks + HP pips)
-- Melee: P1 `J`, P2 `,`, P3 `C`, P4 `[`
-- 0 HP → lose stock, respawn; 0 stocks → OUT (hidden)
+- Shoot: P1 `K`, P2 `.`, P3 `V`, P4 `]` (or pad B)
+- Bullets use player color; hit → `take_damage`; miss → lifetime/off-screen despawn
