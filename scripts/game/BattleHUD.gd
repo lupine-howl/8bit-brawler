@@ -9,6 +9,7 @@ var _players: Array = []
 var _bar_fills: Dictionary = {} # player_index -> ColorRect
 var _stock_rows: Dictionary = {} # player_index -> HBoxContainer
 var _buff_labels: Dictionary = {} # player_index -> Label
+var _tag_labels: Dictionary = {} # player_index -> Label
 var _root: HBoxContainer
 
 
@@ -73,6 +74,7 @@ func _rebuild_slots() -> void:
 	_bar_fills.clear()
 	_stock_rows.clear()
 	_buff_labels.clear()
+	_tag_labels.clear()
 	for player in _players:
 		var idx: int = int(player.get("player_index"))
 		var color: Color = player.get("player_color")
@@ -93,6 +95,7 @@ func _rebuild_slots() -> void:
 		label.add_theme_font_size_override("font_size", 8)
 		label.add_theme_color_override("font_color", Color("ece0c7"))
 		slot.add_child(label)
+		_tag_labels[idx] = label
 
 		var buffs := Label.new()
 		buffs.name = "Buffs"
@@ -122,11 +125,16 @@ func _rebuild_slots() -> void:
 		_stock_rows[idx] = stocks
 
 
+func set_scores_from_manager() -> void:
+	_refresh()
+
+
 func _on_any_state_changed() -> void:
 	_refresh()
 
 
 func _refresh() -> void:
+	var gm: Node = get_node_or_null("/root/GameManager")
 	for player in _players:
 		if not is_instance_valid(player):
 			continue
@@ -141,6 +149,12 @@ func _refresh() -> void:
 			var ratio: float = 0.0 if bool(health.get("is_eliminated")) else clampf(hp / max_hp, 0.0, 1.0)
 			fill.size = Vector2(BAR_W * ratio, BAR_H)
 			fill.color = player.get("player_color")
+		var tag_label: Label = _tag_labels.get(idx)
+		if tag_label:
+			var score := 0
+			if gm != null:
+				score = int(gm.call("get_score", idx))
+			tag_label.text = "P%d %d" % [idx, score]
 		var buff_label: Label = _buff_labels.get(idx)
 		if buff_label and player.has_method("active_buff_codes"):
 			buff_label.text = str(player.call("active_buff_codes"))

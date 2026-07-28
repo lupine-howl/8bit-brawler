@@ -88,7 +88,8 @@ func _try_hit(body: Node) -> void:
 		_hit_ids[id] = true
 		body.take_damage(
 			_damage,
-			_owner_player.global_position if _owner_player else global_position
+			_owner_player.global_position if _owner_player else global_position,
+			_owner_player,
 		)
 
 
