@@ -85,69 +85,109 @@ func _clear_generated() -> void:
 
 
 func _build_ground() -> void:
-	# Continuous floor on bottom two tile rows, with one optional gap.
+	# Floor: green top, brown underside. Gaps so falling out is possible.
 	var ground_row := ROWS - 2
 	var gap_col := -1
 	var gap_width := 0
-	if _rng.randf() < 0.55:
-		gap_width = _rng.randi_range(2, 4)
-		gap_col = _rng.randi_range(8, COLS - 8 - gap_width)
+	if _rng.randf() < 0.75:
+		gap_width = _rng.randi_range(3, 6)
+		gap_col = _rng.randi_range(6, COLS - 6 - gap_width)
 
 	for c in range(COLS):
 		if gap_col >= 0 and c >= gap_col and c < gap_col + gap_width:
 			continue
 		_solid[ground_row][c] = true
 		_solid[ground_row + 1][c] = true
-		_add_platform_tile(c, ground_row, Palette.PLATFORM_BROWN)
+		_add_platform_tile(c, ground_row, Palette.PLATFORM_GREEN)
 		_add_platform_tile(c, ground_row + 1, Palette.PLATFORM_BROWN)
 
-	# Bridge platforms above the gap so the arena stays traversable.
+	# Bridge above the gap (green top / brown under when space).
 	if gap_col >= 0:
 		var bridge_row: int = ground_row - _rng.randi_range(3, 5)
-		for c in range(gap_col - 1, gap_col + gap_width + 1):
-			if c < 0 or c >= COLS:
-				continue
-			_solid[bridge_row][c] = true
-			_add_platform_tile(c, bridge_row, Palette.PLATFORM_GREEN)
+		_place_layered_span(gap_col - 1, gap_col + gap_width, bridge_row)
 
 
 func _build_floating_platforms() -> void:
 	var count := _rng.randi_range(platform_count_min, platform_count_max)
 	for _i in range(count):
 		var width := _rng.randi_range(3, 7)
-		var row := _rng.randi_range(6, ROWS - 6)
+		var row := _rng.randi_range(5, ROWS - 7)
 		var col := _rng.randi_range(1, COLS - width - 1)
+		# Prefer 2-tall green/brown shelves.
+		if _rect_free(col, row, width, 2):
+			_place_layered_span(col, col + width - 1, row)
+			continue
 		if not _rect_free(col, row, width, 1):
 			continue
-		var color: Color = Palette.random_platform_color(_rng)
 		for c in range(col, col + width):
 			_solid[row][c] = true
-			_add_platform_tile(c, row, color)
+			_add_layered_single_tile(c, row)
+
+
+func _place_layered_span(col_start: int, col_end: int, top_row: int) -> void:
+	for c in range(col_start, col_end + 1):
+		if c < 0 or c >= COLS or top_row < 0 or top_row + 1 >= ROWS:
+			continue
+		_solid[top_row][c] = true
+		_solid[top_row + 1][c] = true
+		_add_platform_tile(c, top_row, Palette.PLATFORM_GREEN)
+		_add_platform_tile(c, top_row + 1, Palette.PLATFORM_BROWN)
 
 
 func _place_ladders() -> void:
+	## Connect lower ledges to higher ledges in the same column (useful climbs).
 	var count := _rng.randi_range(ladder_count_min, ladder_count_max)
+	var links: Array = _find_ladder_links()
+	links.shuffle()
 	var placed := 0
-	var attempts := 0
-	while placed < count and attempts < 50:
-		attempts += 1
-		var height := _rng.randi_range(4, 7)
-		var col := _rng.randi_range(3, COLS - 4)
-		var top_row := _rng.randi_range(4, ROWS - height - 3)
+	for link in links:
+		if placed >= count:
+			break
+		var col: int = int(link["col"])
+		var top_row: int = int(link["top"])
+		var height: int = int(link["height"])
 		if not _column_air_free(col, top_row, height):
-			continue
-		# Prefer ladders that start above a solid foothold or end under a ledge.
-		var bottom_row: int = top_row + height - 1
-		var has_foothold: bool = false
-		var has_ledge: bool = false
-		if bottom_row + 1 < ROWS:
-			has_foothold = _solid[bottom_row + 1][col] == true
-		if top_row - 1 >= 0:
-			has_ledge = _solid[top_row - 1][col] == true
-		if (not has_foothold) and (not has_ledge) and _rng.randf() < 0.55:
 			continue
 		_add_ladder(col, top_row, height)
 		placed += 1
+	# Fallback if topology was sparse.
+	var attempts := 0
+	while placed < count and attempts < 40:
+		attempts += 1
+		var height2 := _rng.randi_range(3, 6)
+		var col2 := _rng.randi_range(3, COLS - 4)
+		var top2 := _rng.randi_range(4, ROWS - height2 - 3)
+		var bottom2: int = top2 + height2 - 1
+		if not _column_air_free(col2, top2, height2):
+			continue
+		var foothold: bool = bottom2 + 1 < ROWS and _solid[bottom2 + 1][col2] == true
+		var ledge: bool = top2 - 1 >= 0 and _solid[top2 - 1][col2] == true
+		if not foothold or not ledge:
+			continue
+		_add_ladder(col2, top2, height2)
+		placed += 1
+
+
+func _find_ladder_links() -> Array:
+	var links: Array = []
+	for c in range(2, COLS - 2):
+		var surfaces: Array[int] = []
+		for r in range(2, ROWS - 1):
+			if _solid[r][c] and (r == 0 or not _solid[r - 1][c]):
+				surfaces.append(r)
+		for i in range(surfaces.size()):
+			for j in range(i + 1, surfaces.size()):
+				var lower: int = surfaces[j] # deeper in screen = larger row
+				var upper: int = surfaces[i]
+				if lower <= upper:
+					continue
+				var gap_top: int = upper + 1
+				var gap_height: int = lower - upper - 1
+				if gap_height < 3 or gap_height > 8:
+					continue
+				if _column_air_free(c, gap_top, gap_height):
+					links.append({"col": c, "top": gap_top, "height": gap_height})
+	return links
 
 
 func _place_moving_platforms() -> void:
@@ -209,28 +249,80 @@ func _place_springs() -> void:
 	var count := _rng.randi_range(spring_count_min, spring_count_max)
 	var placed := 0
 	var attempts := 0
-	while placed < count and attempts < 40:
+	while placed < count and attempts < 50:
 		attempts += 1
-		var c := _rng.randi_range(2, COLS - 3)
+		# Prefer 2-tile-wide shelves for a short wide springboard.
+		var c := _rng.randi_range(2, COLS - 4)
 		var r := _rng.randi_range(5, ROWS - 3)
-		if not _solid[r][c]:
+		if not _solid[r][c] or not _solid[r][c + 1]:
 			continue
-		if r - 1 < 0 or _solid[r - 1][c]:
+		if r - 1 < 0 or _solid[r - 1][c] or _solid[r - 1][c + 1]:
 			continue
-		var key := Vector2i(c, r)
-		if _hazard_tiles.has(key) or _spring_tiles.has(key) or _ladder_tiles.has(key):
+		var key_a := Vector2i(c, r)
+		var key_b := Vector2i(c + 1, r)
+		if _hazard_tiles.has(key_a) or _hazard_tiles.has(key_b):
 			continue
-		_spring_tiles[key] = true
-		_add_spring_tile(c, r)
+		if _spring_tiles.has(key_a) or _spring_tiles.has(key_b) or _ladder_tiles.has(key_a):
+			continue
+		_spring_tiles[key_a] = true
+		_spring_tiles[key_b] = true
+		_add_springboard(c, r, 2)
 		placed += 1
 
 
 func _compute_spawns() -> void:
-	# Prefer four safe columns near quarters, standing on top of solid ground.
-	var targets := [4, 14, 25, 35]
-	for target in targets:
-		var point := _find_spawn_near(target)
-		spawn_points.append(point)
+	## Spread fighters across different regions of the arena.
+	var candidates: Array[Vector2] = []
+	for r in range(3, ROWS - 1):
+		for c in range(1, COLS - 1):
+			if not _solid[r][c] or _solid[r - 1][c]:
+				continue
+			var key := Vector2i(c, r)
+			if _hazard_tiles.has(key) or _spring_tiles.has(key):
+				continue
+			candidates.append(Vector2((c + 0.5) * TILE, r * TILE - 8.0))
+	if candidates.is_empty():
+		spawn_points = [
+			Vector2(40, 140), Vector2(120, 100), Vector2(200, 140), Vector2(280, 100),
+		]
+		return
+	# Seed picks in four screen quadrants, then fill leftovers by spacing.
+	var zones := [
+		Rect2(0, 0, 160, 100),
+		Rect2(160, 0, 160, 100),
+		Rect2(0, 80, 160, 100),
+		Rect2(160, 80, 160, 100),
+	]
+	var chosen: Array[Vector2] = []
+	for zone in zones:
+		var best: Vector2 = Vector2.INF
+		var best_d := -1.0
+		for p in candidates:
+			if not zone.has_point(p):
+				continue
+			var mind := 9999.0
+			for cpoint in chosen:
+				mind = minf(mind, p.distance_to(cpoint))
+			if chosen.is_empty():
+				mind = 9999.0
+			if mind > best_d:
+				best_d = mind
+				best = p
+		if best != Vector2.INF:
+			chosen.append(best)
+	while chosen.size() < 4 and candidates.size() > 0:
+		var best2: Vector2 = candidates[0]
+		var best_d2 := -1.0
+		for p2 in candidates:
+			var mind2 := 9999.0
+			for c2 in chosen:
+				mind2 = minf(mind2, p2.distance_to(c2))
+			if chosen.is_empty() or mind2 > best_d2:
+				best_d2 = mind2
+				best2 = p2
+		chosen.append(best2)
+		candidates.erase(best2)
+	spawn_points = chosen
 
 
 ## Safe pickup anchors slightly above solid non-hazard tops.
@@ -317,6 +409,30 @@ func _add_platform_tile(col: int, row: int, color: Color) -> void:
 	_generated_root.add_child(body)
 
 
+func _add_layered_single_tile(col: int, row: int) -> void:
+	## One collision tile with green top / brown underside paint.
+	var body := StaticBody2D.new()
+	body.position = Vector2((col + 0.5) * TILE, (row + 0.5) * TILE)
+	body.collision_layer = 1
+	body.collision_mask = 0
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(TILE, TILE)
+	shape.shape = rect
+	body.add_child(shape)
+	var top := ColorRect.new()
+	top.size = Vector2(TILE, TILE * 0.45)
+	top.position = Vector2(-TILE * 0.5, -TILE * 0.5)
+	top.color = Palette.PLATFORM_GREEN
+	body.add_child(top)
+	var bottom := ColorRect.new()
+	bottom.size = Vector2(TILE, TILE * 0.55)
+	bottom.position = Vector2(-TILE * 0.5, -TILE * 0.5 + TILE * 0.45)
+	bottom.color = Palette.PLATFORM_BROWN
+	body.add_child(bottom)
+	_generated_root.add_child(body)
+
+
 func _add_hazard_tile(col: int, row: int) -> void:
 	# Visual + hurt area over an existing solid tile (no second collider).
 	var root := Node2D.new()
@@ -342,27 +458,33 @@ func _add_hazard_tile(col: int, row: int) -> void:
 	root.add_child(hurt)
 
 
-func _add_spring_tile(col: int, row: int) -> void:
-	# Replace top look of an existing solid with pink spring trigger on top.
+func _add_springboard(col: int, row: int, width_tiles: int = 2) -> void:
+	## Short wide pink pad sitting on top of the shelf (not a tall block).
+	var width_px := float(width_tiles * TILE)
 	var root := Node2D.new()
-	root.position = Vector2((col + 0.5) * TILE, (row + 0.5) * TILE)
+	root.position = Vector2((col + width_tiles * 0.5) * TILE, row * TILE)
+	root.z_index = 2
 	_generated_root.add_child(root)
 
-	var visual := ColorRect.new()
-	visual.size = Vector2(TILE, TILE)
-	visual.position = Vector2(-TILE * 0.5, -TILE * 0.5)
-	visual.color = Palette.SPRING_PINK
-	visual.z_index = 1
-	root.add_child(visual)
+	var board := ColorRect.new()
+	board.size = Vector2(width_px - 2, 4)
+	board.position = Vector2(-(width_px - 2) * 0.5, -5)
+	board.color = Palette.SPRING_PINK
+	root.add_child(board)
+	var lip := ColorRect.new()
+	lip.size = Vector2(width_px - 4, 2)
+	lip.position = Vector2(-(width_px - 4) * 0.5, -7)
+	lip.color = Palette.SPRING_PINK.lightened(0.15)
+	root.add_child(lip)
 
 	var spring := Area2D.new()
 	spring.set_script(SpringScript)
 	spring.set("spring_strength", spring_strength)
 	var spring_shape := CollisionShape2D.new()
 	var spring_rect := RectangleShape2D.new()
-	spring_rect.size = Vector2(TILE - 2, 4)
+	spring_rect.size = Vector2(width_px - 2, 6)
 	spring_shape.shape = spring_rect
-	spring_shape.position = Vector2(0, -TILE * 0.5 - 1)
+	spring_shape.position = Vector2(0, -4)
 	spring.add_child(spring_shape)
 	root.add_child(spring)
 

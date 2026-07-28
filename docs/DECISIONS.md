@@ -4,6 +4,11 @@ Add newest entries at the top. Keep each entry short. Agents must not reverse a 
 
 ---
 
+## 2026-07-28 — Arena wrap / pit KO / select timer
+
+- **Decision:** Players **wrap** left↔right. Falling below the screen (`y > 188`) is an **instant stock loss**. Static platforms render **green top / brown underside**. Springs are short wide pink pads. Start screen: first ready starts a **20s** timer; only ready players enter the match.
+- **HUD:** Compact colored HP bars + stock pips in one top row (no instructional header text).
+
 ## 2026-07-28 — CharacterLibrary autoload + StartScreen main scene
 
 - **Decision:** `CharacterData` resources live under `characters/<id>/character.tres`. `scenes/CharacterLibrary.tscn` is an **autoload** with an exported `characters` array (four V1 squares pre-filled). `GameManager` autoload holds P1–P4 selections. Main scene is **StartScreen**.

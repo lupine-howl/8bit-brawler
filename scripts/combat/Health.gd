@@ -45,6 +45,15 @@ func apply_damage(amount: float) -> bool:
 	return true
 
 
+## Instant stock loss (e.g. fell out of the arena).
+func force_stock_loss() -> void:
+	if is_eliminated:
+		return
+	current_health = 0.0
+	health_changed.emit(current_health, max_health)
+	_lose_stock()
+
+
 func _lose_stock() -> void:
 	stocks = maxi(stocks - 1, 0)
 	stocks_changed.emit(stocks)

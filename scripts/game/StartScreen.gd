@@ -1,58 +1,91 @@
 extends Node2D
-## Character select + ready-up for four local players.
+## Character select with a 20s window after the first ready player.
 
 const PLAYER_SLOT_COUNT := 4
+const SELECT_TIMER_SECONDS := 20.0
 
 var _indices: Array[int] = [0, 1, 2, 3]
 var _ready_flags: Array[bool] = [false, false, false, false]
-var _joined: Array[bool] = [true, true, true, true] # local brawl: all slots active
+var _joined: Array[bool] = [false, false, false, false]
+var _timer_active: bool = false
+var _timer_left: float = SELECT_TIMER_SECONDS
 var _start_cooldown: float = 0.0
 
 @onready var _title: Label = $UI/Title
 @onready var _hint: Label = $UI/Hint
 @onready var _slots_label: Label = $UI/SlotsLabel
 @onready var _roster_label: Label = $UI/RosterLabel
+@onready var _timer_label: Label = $UI/TimerLabel
 
 
 func _ready() -> void:
 	var lib: Node = get_node("/root/CharacterLibrary")
 	assert(int(lib.call("get_count")) >= 4)
 	_clamp_indices()
-	_sync_game_manager_selections()
 	_refresh_ui()
 	print("StartScreen OK: library has %d fighters" % int(lib.call("get_count")))
-	# Headless / CI: auto-start battle so smoke tests still run.
 	if DisplayServer.get_name() == "headless":
 		call_deferred("_auto_start_headless")
 
 
 func _process(delta: float) -> void:
 	_start_cooldown = maxf(_start_cooldown - delta, 0.0)
+	if not _timer_active:
+		return
+	_timer_left = maxf(_timer_left - delta, 0.0)
+	_refresh_ui()
+	if _timer_left <= 0.0:
+		_finish_select_window()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.physical_keycode == KEY_ENTER and _all_ready():
-			_request_start()
+		if event.physical_keycode == KEY_ENTER:
+			if _ready_count() > 0 and (_all_joined_ready() or _timer_active):
+				_finish_select_window()
 	for p in range(1, PLAYER_SLOT_COUNT + 1):
 		_handle_player_input(p)
 
 
 func _handle_player_input(player_index: int) -> void:
 	var i := player_index - 1
-	if not _joined[i]:
+	var left := Input.is_action_just_pressed(_action(player_index, "left"))
+	var right := Input.is_action_just_pressed(_action(player_index, "right"))
+	var jump := Input.is_action_just_pressed(_action(player_index, "jump"))
+	var shoot := Input.is_action_just_pressed(_action(player_index, "shoot"))
+	if not (left or right or jump or shoot):
 		return
-	if Input.is_action_just_pressed(_action(player_index, "left")):
-		_cycle(i, -1)
-	elif Input.is_action_just_pressed(_action(player_index, "right")):
-		_cycle(i, 1)
-	elif Input.is_action_just_pressed(_action(player_index, "jump")):
-		_ready_flags[i] = not _ready_flags[i]
+
+	if not _joined[i]:
+		_joined[i] = true
 		_refresh_ui()
-		if _all_ready():
-			_request_start()
-	elif Input.is_action_just_pressed(_action(player_index, "shoot")) and _all_ready():
-		_request_start()
+		if left:
+			_cycle(i, -1)
+		elif right:
+			_cycle(i, 1)
+		elif jump:
+			_set_ready(i, true)
+		return
+
+	if left:
+		_cycle(i, -1)
+	elif right:
+		_cycle(i, 1)
+	elif jump:
+		_set_ready(i, not _ready_flags[i])
+	elif shoot and _ready_count() > 0:
+		_finish_select_window()
+
+
+func _set_ready(slot: int, is_ready: bool) -> void:
+	_ready_flags[slot] = is_ready
+	if is_ready and not _timer_active:
+		_timer_active = true
+		_timer_left = SELECT_TIMER_SECONDS
+		print("StartScreen: select timer started (%ss)" % int(SELECT_TIMER_SECONDS))
+	_refresh_ui()
+	if _all_joined_ready() and _ready_count() > 0:
+		_finish_select_window()
 
 
 func _cycle(slot: int, delta_index: int) -> void:
@@ -63,7 +96,6 @@ func _cycle(slot: int, delta_index: int) -> void:
 	if count <= 0:
 		return
 	_indices[slot] = posmod(_indices[slot] + delta_index, count)
-	_sync_game_manager_selections()
 	_refresh_ui()
 
 
@@ -74,12 +106,16 @@ func _clamp_indices() -> void:
 		_indices[i] = posmod(_indices[i], count)
 
 
-func _sync_game_manager_selections() -> void:
+func _sync_game_manager() -> void:
 	var lib: Node = get_node("/root/CharacterLibrary")
 	var gm: Node = get_node("/root/GameManager")
 	for i in range(PLAYER_SLOT_COUNT):
-		var data: Resource = lib.call("get_at", _indices[i])
-		gm.call("set_selection", i + 1, data)
+		if _ready_flags[i]:
+			var data: Resource = lib.call("get_at", _indices[i])
+			gm.call("set_selection", i + 1, data)
+			gm.call("set_active", i + 1, true)
+		else:
+			gm.call("set_active", i + 1, false)
 
 
 func _refresh_ui() -> void:
@@ -95,10 +131,24 @@ func _refresh_ui() -> void:
 		var fighter_name: String = "?"
 		if data != null:
 			fighter_name = str(data.get("display_name"))
-		var ready_txt: String = "READY" if _ready_flags[i] else "pick"
-		lines.append("P%d %-12s [%s]" % [i + 1, fighter_name, ready_txt])
+		var state := "—"
+		if not _joined[i]:
+			state = "press to join"
+		elif _ready_flags[i]:
+			state = "READY"
+		else:
+			state = "picking"
+		lines.append("P%d %-12s [%s]" % [i + 1, fighter_name, state])
 	_slots_label.text = "\n".join(lines)
-	_hint.text = "Left/Right change  Jump ready  Enter/Shoot start when all ready"
+
+	if _timer_active:
+		_timer_label.text = "Start in %d…" % int(ceil(_timer_left))
+	elif _ready_count() > 0:
+		_timer_label.text = "Waiting…"
+	else:
+		_timer_label.text = "First ready starts 20s timer"
+
+	_hint.text = "Any key joins  Left/Right pick  Jump ready"
 	_title.text = "8bit-brawler"
 	_refresh_swatches()
 
@@ -113,32 +163,53 @@ func _refresh_swatches() -> void:
 		var data: Resource = lib.call("get_at", _indices[i])
 		if data != null:
 			swatch.color = data.get("primary_color")
-		swatch.modulate = Color(1, 1, 1, 1) if _ready_flags[i] else Color(1, 1, 1, 0.45)
+		if _ready_flags[i]:
+			swatch.modulate = Color(1, 1, 1, 1)
+		elif _joined[i]:
+			swatch.modulate = Color(1, 1, 1, 0.55)
+		else:
+			swatch.modulate = Color(1, 1, 1, 0.2)
 
 
-func _all_ready() -> bool:
+func _ready_count() -> int:
+	var n := 0
 	for flag in _ready_flags:
-		if not flag:
+		if flag:
+			n += 1
+	return n
+
+
+func _all_joined_ready() -> bool:
+	var any_joined := false
+	for i in range(PLAYER_SLOT_COUNT):
+		if not _joined[i]:
+			continue
+		any_joined = true
+		if not _ready_flags[i]:
 			return false
-	return true
+	return any_joined
 
 
-func _request_start() -> void:
+func _finish_select_window() -> void:
 	if _start_cooldown > 0.0:
 		return
-	if not _all_ready():
+	if _ready_count() <= 0:
 		return
 	_start_cooldown = 0.5
-	_sync_game_manager_selections()
+	_timer_active = false
+	_sync_game_manager()
+	print("StartScreen: starting with %d players" % _ready_count())
 	get_node("/root/GameManager").call("start_battle", -1)
 
 
 func _auto_start_headless() -> void:
-	for i in range(PLAYER_SLOT_COUNT):
-		_ready_flags[i] = true
-	_sync_game_manager_selections()
+	_joined[0] = true
+	_joined[1] = true
+	_ready_flags[0] = true
+	_ready_flags[1] = true
+	_sync_game_manager()
 	get_node("/root/GameManager").call("start_battle", 42)
-	print("StartScreen: headless auto-start battle seed=42")
+	print("StartScreen: headless auto-start battle seed=42 (P1+P2)")
 
 
 func _action(player_index: int, suffix: String) -> StringName:
