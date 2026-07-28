@@ -17,6 +17,7 @@ signal buffs_changed
 @export var jump_buffer: float = 0.1
 @export var gravity_scale: float = 1.0
 @export var max_fall_speed: float = 320.0
+@export var climb_speed: float = 70.0
 
 @export_group("Combat")
 @export var melee_damage: float = 1.0
@@ -54,6 +55,8 @@ var _melee_cd_left: float = 0.0
 var _shoot_cd_left: float = 0.0
 var _hurt_invuln_left: float = 0.0
 var _controls_enabled: bool = true
+var _ladder_overlaps: int = 0
+var _climbing: bool = false
 
 # Buff timers (seconds remaining). Wired for power-ups in later slices.
 var _speed_buff_left: float = 0.0
@@ -78,6 +81,16 @@ func _physics_process(delta: float) -> void:
 	_refresh_buff_presentation(buffs_before)
 	if not _controls_enabled or bool(health.get("is_eliminated")):
 		velocity = Vector2.ZERO
+		return
+	_update_climbing_state()
+	if _climbing:
+		_handle_ladder_move(delta)
+		_handle_jump() # allows jump-off
+		_handle_combat()
+		move_and_slide()
+		if _climbing:
+			_coyote_left = coyote_time
+		_update_visual_state()
 		return
 	_apply_gravity(delta)
 	_handle_horizontal(delta)
@@ -120,10 +133,43 @@ func _handle_jump() -> void:
 
 	var wants_jump := _jump_buffer_left > 0.0
 	var can_coyote := _coyote_left > 0.0
-	if wants_jump and (is_on_floor() or can_coyote) and ability_set.can(&"jump"):
+	var can_ladder_jump := _climbing
+	if wants_jump and (is_on_floor() or can_coyote or can_ladder_jump) and ability_set.can(&"jump"):
 		velocity.y = jump_velocity * _jump_multiplier()
 		_jump_buffer_left = 0.0
 		_coyote_left = 0.0
+		_climbing = false
+
+
+func enter_ladder(_ladder: Node) -> void:
+	_ladder_overlaps += 1
+
+
+func exit_ladder(_ladder: Node) -> void:
+	_ladder_overlaps = maxi(_ladder_overlaps - 1, 0)
+	if _ladder_overlaps == 0:
+		_climbing = false
+
+
+func _update_climbing_state() -> void:
+	if _ladder_overlaps <= 0:
+		_climbing = false
+		return
+	var climb_axis := Input.get_axis(_action("up"), _action("down"))
+	if absf(climb_axis) > 0.2:
+		_climbing = true
+
+
+func _handle_ladder_move(delta: float) -> void:
+	var climb_axis := Input.get_axis(_action("up"), _action("down"))
+	var move_axis := Input.get_axis(_action("left"), _action("right"))
+	if move_axis != 0.0:
+		facing = 1 if move_axis > 0.0 else -1
+	velocity.x = move_axis * move_speed * 0.45 * _speed_multiplier()
+	velocity.y = climb_axis * climb_speed
+	# Tiny settle so standing still on a ladder doesn't jitter.
+	if absf(climb_axis) < 0.1 and absf(move_axis) < 0.1:
+		velocity = velocity.move_toward(Vector2.ZERO, 600.0 * delta)
 
 
 func _handle_combat() -> void:
@@ -151,6 +197,9 @@ func _update_coyote(delta: float) -> void:
 
 func _update_visual_state() -> void:
 	if _melee_cd_left > melee_cooldown - 0.12:
+		return
+	if _climbing:
+		visual.play(&"run" if absf(velocity.y) > 8.0 or absf(velocity.x) > 8.0 else &"idle")
 		return
 	if not is_on_floor():
 		visual.play(&"jump" if velocity.y < 0.0 else &"fall")
@@ -271,6 +320,8 @@ func reset_for_match() -> void:
 	visible = true
 	velocity = Vector2.ZERO
 	_hurt_invuln_left = 0.0
+	_ladder_overlaps = 0
+	_climbing = false
 	_speed_buff_left = 0.0
 	_jump_buff_left = 0.0
 	_bullet_buff_left = 0.0

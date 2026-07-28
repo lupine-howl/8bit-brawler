@@ -4,6 +4,12 @@ Add newest entries at the top. Keep each entry short. Agents must not reverse a 
 
 ---
 
+## 2026-07-28 — Moving platforms + ladders in procedural arenas
+
+- **Decision:** Generator places 1–2 **AnimatableBody2D** moving platforms (slate teal) and 1–2 **ladder Area2D** volumes (ochre). Players climb with up/down; jump leaves the ladder. Movers use ping-pong travel (mostly horizontal, sometimes vertical).
+- **Why:** More expressive single-screen brawls without scrolling.
+- **Exports:** `moving_platform_*`, `ladder_count_*`, player `climb_speed`.
+
 ## 2026-07-28 — Power-up re-pickup refreshes duration
 
 - **Decision:** Speed / Jump / Bullets pickups last **30s** (exported). Picking up the same type again **refreshes** that timer (no stacking multipliers).

@@ -8,6 +8,8 @@ const PLATFORM_GREEN := Color("6b9e4a")
 const PLATFORM_WHITE := Color("e8e0c8")
 const HAZARD_RED := Color("d94f4f")
 const SPRING_PINK := Color("e86b9a")
+const MOVING_PLATFORM := Color("5a7d8b") # slate teal — distinct from static blocks
+const LADDER := Color("c49a3c") # wood/ochre rungs
 const HUD_TEXT := Color("ece0c7")
 
 const PLATFORM_COLORS := [

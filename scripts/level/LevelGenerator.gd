@@ -1,6 +1,7 @@
 extends Node2D
 ## Builds a single-screen block arena inside 320×180.
-## Platforms brown/green/white, hazards red, springs pink.
+## Platforms brown/green/white, hazards red, springs pink,
+## moving slate platforms, ochre ladders.
 
 const TILE := 8
 const COLS := 40 # 320
@@ -8,6 +9,8 @@ const ROWS := 22 # 176; bottom strip leaves HUD-friendly margin
 
 const HazardScript := preload("res://scripts/level/HazardBlock.gd")
 const SpringScript := preload("res://scripts/level/SpringBoard.gd")
+const MovingPlatformScript := preload("res://scripts/level/MovingPlatform.gd")
+const LadderScript := preload("res://scripts/level/Ladder.gd")
 const Palette := preload("res://scripts/level/ArenaPalette.gd")
 
 @export var arena_seed: int = -1:
@@ -23,6 +26,11 @@ const Palette := preload("res://scripts/level/ArenaPalette.gd")
 @export var hazard_count_max: int = 3
 @export var spring_count_min: int = 1
 @export var spring_count_max: int = 2
+@export var moving_platform_count_min: int = 1
+@export var moving_platform_count_max: int = 2
+@export var moving_platform_speed: float = 36.0
+@export var ladder_count_min: int = 1
+@export var ladder_count_max: int = 2
 
 ## World-space spawn positions (center of player feet-ish), filled by generate().
 var spawn_points: Array[Vector2] = []
@@ -32,6 +40,7 @@ var _rng := RandomNumberGenerator.new()
 var _solid: Array = [] # ROWS x COLS bool occupancy for platforms/ground
 var _hazard_tiles: Dictionary = {} # Vector2i -> true
 var _spring_tiles: Dictionary = {} # Vector2i -> true
+var _ladder_tiles: Dictionary = {} # Vector2i -> true
 var _generated_root: Node2D
 
 
@@ -46,6 +55,7 @@ func generate(seed_override: int = -999999) -> void:
 	_solid = []
 	_hazard_tiles.clear()
 	_spring_tiles.clear()
+	_ladder_tiles.clear()
 	for _r in range(ROWS):
 		var row: Array = []
 		row.resize(COLS)
@@ -54,10 +64,15 @@ func generate(seed_override: int = -999999) -> void:
 
 	_build_ground()
 	_build_floating_platforms()
+	_place_ladders()
+	_place_moving_platforms()
 	_place_hazards()
 	_place_springs()
 	_compute_spawns()
-	print("LevelGenerator: seed=%d spawns=%d" % [last_seed_used, spawn_points.size()])
+	print(
+		"LevelGenerator: seed=%d spawns=%d ladders=%d movers=%d"
+		% [last_seed_used, spawn_points.size(), _ladder_tiles.size(), _count_movers()]
+	)
 
 
 func _clear_generated() -> void:
@@ -110,6 +125,65 @@ func _build_floating_platforms() -> void:
 			_add_platform_tile(c, row, color)
 
 
+func _place_ladders() -> void:
+	var count := _rng.randi_range(ladder_count_min, ladder_count_max)
+	var placed := 0
+	var attempts := 0
+	while placed < count and attempts < 50:
+		attempts += 1
+		var height := _rng.randi_range(4, 7)
+		var col := _rng.randi_range(3, COLS - 4)
+		var top_row := _rng.randi_range(4, ROWS - height - 3)
+		if not _column_air_free(col, top_row, height):
+			continue
+		# Prefer ladders that start above a solid foothold or end under a ledge.
+		var bottom_row: int = top_row + height - 1
+		var has_foothold: bool = false
+		var has_ledge: bool = false
+		if bottom_row + 1 < ROWS:
+			has_foothold = _solid[bottom_row + 1][col] == true
+		if top_row - 1 >= 0:
+			has_ledge = _solid[top_row - 1][col] == true
+		if (not has_foothold) and (not has_ledge) and _rng.randf() < 0.55:
+			continue
+		_add_ladder(col, top_row, height)
+		placed += 1
+
+
+func _place_moving_platforms() -> void:
+	var count := _rng.randi_range(moving_platform_count_min, moving_platform_count_max)
+	var placed := 0
+	var attempts := 0
+	while placed < count and attempts < 40:
+		attempts += 1
+		var width := _rng.randi_range(3, 5)
+		var row := _rng.randi_range(6, ROWS - 7)
+		var col := _rng.randi_range(2, COLS - width - 8)
+		if not _rect_free(col, row, width + 6, 1):
+			continue
+		# Keep clear of ladder columns.
+		var blocked := false
+		for c in range(col, col + width + 6):
+			if _ladder_tiles.has(Vector2i(c, row)):
+				blocked = true
+				break
+		if blocked:
+			continue
+		var from_pos := Vector2((col + width * 0.5) * TILE, (row + 0.5) * TILE)
+		var travel_tiles := _rng.randi_range(4, 7)
+		var vertical := _rng.randf() < 0.35
+		var to_pos := from_pos
+		if vertical:
+			to_pos = from_pos + Vector2(0, -travel_tiles * TILE)
+			# Ensure vertical corridor is mostly free.
+			if not _rect_free(col, row - travel_tiles, width, travel_tiles):
+				continue
+		else:
+			to_pos = from_pos + Vector2(travel_tiles * TILE, 0)
+		_add_moving_platform(from_pos, to_pos, width)
+		placed += 1
+
+
 func _place_hazards() -> void:
 	var count := _rng.randi_range(hazard_count_min, hazard_count_max)
 	var placed := 0
@@ -124,7 +198,7 @@ func _place_hazards() -> void:
 		if r - 1 < 0 or _solid[r - 1][c]:
 			continue
 		var key := Vector2i(c, r)
-		if _hazard_tiles.has(key) or _spring_tiles.has(key):
+		if _hazard_tiles.has(key) or _spring_tiles.has(key) or _ladder_tiles.has(key):
 			continue
 		_hazard_tiles[key] = true
 		_add_hazard_tile(c, r)
@@ -144,7 +218,7 @@ func _place_springs() -> void:
 		if r - 1 < 0 or _solid[r - 1][c]:
 			continue
 		var key := Vector2i(c, r)
-		if _hazard_tiles.has(key) or _spring_tiles.has(key):
+		if _hazard_tiles.has(key) or _spring_tiles.has(key) or _ladder_tiles.has(key):
 			continue
 		_spring_tiles[key] = true
 		_add_spring_tile(c, r)
@@ -199,7 +273,30 @@ func _rect_free(col: int, row: int, width: int, height: int) -> bool:
 			# Keep a little air above so platforms aren't glued together.
 			if r - 1 >= 0 and _solid[r - 1][c]:
 				return false
+			if _ladder_tiles.has(Vector2i(c, r)):
+				return false
 	return true
+
+
+func _column_air_free(col: int, top_row: int, height: int) -> bool:
+	for r in range(top_row, top_row + height):
+		if r < 0 or r >= ROWS or col < 0 or col >= COLS:
+			return false
+		if _solid[r][col]:
+			return false
+		if _ladder_tiles.has(Vector2i(col, r)):
+			return false
+	return true
+
+
+func _count_movers() -> int:
+	if _generated_root == null:
+		return 0
+	var n := 0
+	for child in _generated_root.get_children():
+		if child is AnimatableBody2D:
+			n += 1
+	return n
 
 
 func _add_platform_tile(col: int, row: int, color: Color) -> void:
@@ -268,3 +365,54 @@ func _add_spring_tile(col: int, row: int) -> void:
 	spring_shape.position = Vector2(0, -TILE * 0.5 - 1)
 	spring.add_child(spring_shape)
 	root.add_child(spring)
+
+
+func _add_ladder(col: int, top_row: int, height: int) -> void:
+	var root := Area2D.new()
+	root.set_script(LadderScript)
+	var center_y := (top_row + height * 0.5) * TILE
+	root.position = Vector2((col + 0.5) * TILE, center_y)
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(TILE - 2, height * TILE)
+	shape.shape = rect
+	root.add_child(shape)
+	# Rung visuals (every tile).
+	for i in range(height):
+		var r := top_row + i
+		_ladder_tiles[Vector2i(col, r)] = true
+		var rung := ColorRect.new()
+		rung.size = Vector2(TILE - 2, 2)
+		rung.position = Vector2(-(TILE - 2) * 0.5, (i - height * 0.5) * TILE + TILE * 0.5 - 1)
+		rung.color = Palette.LADDER
+		root.add_child(rung)
+		var rail_l := ColorRect.new()
+		rail_l.size = Vector2(2, TILE)
+		rail_l.position = Vector2(-TILE * 0.5 + 1, (i - height * 0.5) * TILE)
+		rail_l.color = Palette.LADDER.darkened(0.15)
+		root.add_child(rail_l)
+		var rail_r := ColorRect.new()
+		rail_r.size = Vector2(2, TILE)
+		rail_r.position = Vector2(TILE * 0.5 - 3, (i - height * 0.5) * TILE)
+		rail_r.color = Palette.LADDER.darkened(0.15)
+		root.add_child(rail_r)
+	_generated_root.add_child(root)
+
+
+func _add_moving_platform(from_pos: Vector2, to_pos: Vector2, width_tiles: int) -> void:
+	var body := AnimatableBody2D.new()
+	body.set_script(MovingPlatformScript)
+	body.collision_layer = 1
+	body.collision_mask = 0
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(width_tiles * TILE, TILE)
+	shape.shape = rect
+	body.add_child(shape)
+	var visual := ColorRect.new()
+	visual.size = Vector2(width_tiles * TILE, TILE)
+	visual.position = Vector2(-width_tiles * TILE * 0.5, -TILE * 0.5)
+	visual.color = Palette.MOVING_PLATFORM
+	body.add_child(visual)
+	_generated_root.add_child(body)
+	body.call("setup", from_pos, to_pos, moving_platform_speed)
