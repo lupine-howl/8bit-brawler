@@ -24,7 +24,7 @@ Drop an 8-bit fighter into the game — including **animated sprites** — witho
 4. Press **F5**. Your fighter is **autoloaded** onto the start screen — no array registration step.
 
 > Do **not** leave your fighter in `_template/`. Always copy into `characters/custom/`.  
-> Leave `id` / `folder_path` blank — the loader fills them from the folder.
+> The inspector only shows **display_name** / **primary_color** (plus optional paths). `id` and folder path are filled automatically.
 
 ### Required animation names
 
