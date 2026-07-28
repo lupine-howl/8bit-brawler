@@ -1,21 +1,15 @@
-# Character library folders
+# Character folders
 
-Each fighter lives in `characters/<id>/` with a `character.tres` (`CharacterData`).
+| Path | Purpose |
+|------|---------|
+| `_template/` | Copy source — **not** loaded |
+| `custom/<id>/` | Student fighters — **auto-loaded** |
+| `square_*` | Built-in V1 placeholders |
 
-## Template (copy source — not playable)
+## Students
 
-`characters/_template/` is the **student drop-in template**.  
-Copy it to a new folder; **do not** add `_template/character.tres` to the library.
+1. Copy `_template/` → `custom/<your_id>/`
+2. Edit `character.tres` + `sprites/frames.tres`
+3. Run the game — no manual library registration
 
-## V1 placeholders (registered)
-
-- `square_red`, `square_cyan`, `square_yellow`, `square_green`
-
-## Add a fighter
-
-1. Copy `characters/_template/` → `characters/<your_id>/` (or copy a square placeholder).
-2. Edit `character.tres` (id, display name, color, folder_path).
-3. Open `sprites/frames.tres` — add frames, set FPS / loop for `idle`, `run`, `jump`, …
-4. Open `scenes/CharacterLibrary.tscn` and append your `.tres` to the `characters` array.
-
-Full steps: [docs/STUDENT_GUIDE.md](../docs/STUDENT_GUIDE.md).
+Details: [docs/STUDENT_GUIDE.md](../docs/STUDENT_GUIDE.md) and [custom/README.md](custom/README.md).

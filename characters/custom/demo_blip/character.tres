@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CharacterData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/characters/CharacterData.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "demo_blip"
+display_name = "Demo Blip"
+folder_path = "res://characters/custom/demo_blip"
+primary_color = Color(0.75, 0.45, 0.95, 1)
+portrait_path = ""
+sprite_frames_path = ""
