@@ -95,16 +95,17 @@ Update this file when you start/finish a slice.
 ## Milestone M2 — Combat + power-ups
 
 ### slice-06 — Health/stocks + melee
-- **status:** `todo`
+- **status:** `done`
 - **needs:** slice-05
 - **goal:** Players can melee each other and lose health or stocks.
 - **acceptance:**
-  - [ ] Melee action spawns/enables hitbox when `AbilitySet.can("melee")`
-  - [ ] Damage API centralized
-  - [ ] KO / stock loss behavior defined and documented in DECISIONS
-  - [ ] Minimal HUD shows life state
+  - [x] Melee action spawns/enables hitbox when `AbilitySet.can("melee")`
+  - [x] Damage API centralized
+  - [x] KO / stock loss behavior defined and documented in DECISIONS
+  - [x] Minimal HUD shows life state
 - **touch:** combat scripts, player, UI
 - **risk:** medium
+- **verify:** HUD shows `P# s3 ###`. Melee hits reduce `#` pips; at 0 HP stocks drop and fighter respawns.
 
 ### slice-07 — Projectiles
 - **status:** `todo`

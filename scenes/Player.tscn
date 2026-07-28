@@ -1,11 +1,16 @@
-[gd_scene load_steps=5 format=3 uid="uid://c8bitplayerplace01"]
+[gd_scene load_steps=8 format=3 uid="uid://c8bitplayerplace01"]
 
 [ext_resource type="Script" path="res://scripts/player/PlayerController.gd" id="1_ctrl"]
 [ext_resource type="Script" path="res://scripts/player/PlayerVisual.gd" id="2_visual"]
 [ext_resource type="Script" path="res://scripts/player/AbilitySet.gd" id="3_ability"]
+[ext_resource type="Script" path="res://scripts/combat/Health.gd" id="4_health"]
+[ext_resource type="Script" path="res://scripts/combat/MeleeHitbox.gd" id="5_melee"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(12, 12)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_melee"]
+size = Vector2(14, 12)
 
 [node name="Player" type="CharacterBody2D"]
 collision_layer = 2
@@ -25,3 +30,18 @@ polygon = PackedVector2Array(-6, -6, 6, -6, 6, 6, -6, 6)
 
 [node name="AbilitySet" type="Node" parent="."]
 script = ExtResource("3_ability")
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("4_health")
+max_health = 3.0
+starting_stocks = 3
+
+[node name="MeleeHitbox" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitoring = false
+monitorable = false
+script = ExtResource("5_melee")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="MeleeHitbox"]
+shape = SubResource("RectangleShape2D_melee")

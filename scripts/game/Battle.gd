@@ -7,10 +7,12 @@ extends Node2D
 @onready var _level_generator: Node2D = $LevelGenerator
 @onready var _players_root: Node2D = $Players
 @onready var _seed_label: Label = $HUD/SeedLabel
+@onready var _hud: CanvasLayer = $HUD
 
 
 func _ready() -> void:
 	_build_arena_and_place_players()
+	_hud.call("bind_players", _players_root.get_children())
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -18,6 +20,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.physical_keycode == KEY_F1:
 			arena_seed = -1
 			_build_arena_and_place_players()
+			_hud.call("bind_players", _players_root.get_children())
 
 
 func _build_arena_and_place_players() -> void:
@@ -29,9 +32,26 @@ func _build_arena_and_place_players() -> void:
 	assert(spawns.size() >= 4)
 	for i in range(players.size()):
 		var player: CharacterBody2D = players[i]
+		player.set("respawn_position", spawns[i])
 		player.global_position = spawns[i]
 		player.velocity = Vector2.ZERO
+		if player.has_method("reset_for_match"):
+			player.call("reset_for_match")
 		assert(int(player.get("player_index")) == i + 1)
+		assert(player.get_node_or_null("Health") != null)
+		assert(player.get_node_or_null("MeleeHitbox") != null)
+	_smoke_test_damage(players[0])
 	var used_seed: int = int(_level_generator.get("last_seed_used"))
 	_seed_label.text = "seed %d  (F1 new)" % used_seed
-	print("Battle OK: 4 players on procedural arena seed=%d" % used_seed)
+	print("Battle OK: 4 players on procedural arena seed=%d (hp+stocks melee ready)" % used_seed)
+
+
+func _smoke_test_damage(player: Node) -> void:
+	var health: Node = player.get_node("Health")
+	var before: float = float(health.get("current_health"))
+	player.call("take_damage", 1.0, player.global_position + Vector2(-8, 0))
+	var after: float = float(health.get("current_health"))
+	assert(after == before - 1.0)
+	# Restore match state after assert hit.
+	player.call("reset_for_match")
+	player.global_position = player.get("respawn_position")
