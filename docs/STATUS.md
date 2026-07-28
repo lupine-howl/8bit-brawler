@@ -26,6 +26,7 @@
 
 ## Recently completed
 
+- Bottom world border is a full-width hazard (pit falls hurt)
 - Stock-loss respawn stays near the fight (same screen); optional dynamic camera zoom on `ArenaCamera`
 - Multi-round match loop, scoring, final leaderboard, procedural SFX
 - Invincible / antigrav / autofire power-ups

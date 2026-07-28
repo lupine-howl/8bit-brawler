@@ -118,11 +118,13 @@ func get_world_rect() -> Rect2:
 
 func _build_world_border() -> void:
 	## Near-black hard walls on every edge of the 9-screen map.
+	## Bottom edge is also a full-width hazard (pit falls hurt).
 	## Mark occupancy for generation, then add four solid slabs (cheap colliders).
 	for c in range(COLS):
 		for t in range(BORDER):
 			_solid[t][c] = true
 			_solid[ROWS - 1 - t][c] = true
+			_hazard_tiles[Vector2i(c, ROWS - 1 - t)] = true
 	for r in range(ROWS):
 		for t in range(BORDER):
 			_solid[r][t] = true
@@ -131,9 +133,10 @@ func _build_world_border() -> void:
 	var h := float(ROWS * TILE)
 	var t := float(BORDER * TILE)
 	_add_border_slab(0.0, 0.0, w, t) # top
-	_add_border_slab(0.0, h - t, w, t) # bottom
+	_add_border_slab(0.0, h - t, w, t, Palette.HAZARD_RED) # bottom
 	_add_border_slab(0.0, 0.0, t, h) # left
 	_add_border_slab(w - t, 0.0, t, h) # right
+	_add_bottom_boundary_hazard()
 
 
 func _build_background() -> void:
@@ -158,7 +161,7 @@ func _clear_generated() -> void:
 
 
 func _build_ground() -> void:
-	## Brown floor above the bottom border, with a few pit gaps (land on border).
+	## Brown floor above the bottom border, with a few pit gaps (hazard floor below).
 	var gaps: Array = []
 	var gap_count := _rng.randi_range(2, 4)
 	for _i in range(gap_count):
@@ -917,7 +920,7 @@ func _count_movers() -> int:
 	return n
 
 
-func _add_border_slab(x: float, y: float, w: float, h: float) -> void:
+func _add_border_slab(x: float, y: float, w: float, h: float, color: Color = Palette.WORLD_BORDER) -> void:
 	var body := StaticBody2D.new()
 	body.position = Vector2(x + w * 0.5, y + h * 0.5)
 	body.collision_layer = 1
@@ -930,9 +933,37 @@ func _add_border_slab(x: float, y: float, w: float, h: float) -> void:
 	var visual := ColorRect.new()
 	visual.size = Vector2(w, h)
 	visual.position = Vector2(-w * 0.5, -h * 0.5)
-	visual.color = Palette.WORLD_BORDER
+	visual.color = color
 	body.add_child(visual)
 	_generated_root.add_child(body)
+
+
+func _add_bottom_boundary_hazard() -> void:
+	## Full-width hurt zone on the bottom border so pit falls tick damage.
+	var w := float(COLS * TILE)
+	var t := float(BORDER * TILE)
+	var h := float(ROWS * TILE)
+	var hurt := Area2D.new()
+	hurt.name = "BottomHazard"
+	hurt.set_script(HazardScript)
+	hurt.set("damage", hazard_damage)
+	hurt.set("tick_interval", hazard_tick_interval)
+	hurt.position = Vector2(w * 0.5, h - t * 0.5)
+	hurt.z_index = 1
+	_generated_root.add_child(hurt)
+
+	var visual := ColorRect.new()
+	visual.size = Vector2(w, t)
+	visual.position = Vector2(-w * 0.5, -t * 0.5)
+	visual.color = Palette.HAZARD_RED
+	hurt.add_child(visual)
+
+	var hurt_shape := CollisionShape2D.new()
+	var hurt_rect := RectangleShape2D.new()
+	# Slightly taller so standing on the top edge of the border still ticks.
+	hurt_rect.size = Vector2(w, t + 2.0)
+	hurt_shape.shape = hurt_rect
+	hurt.add_child(hurt_shape)
 
 
 func _add_platform_tile(col: int, row: int, color: Color) -> void:
