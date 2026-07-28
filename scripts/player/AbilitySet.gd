@@ -12,6 +12,7 @@ signal abilities_changed
 @export var min_frames_to_unlock: int = 2
 
 const GATED_ABILITIES: Array[StringName] = [
+	&"run",
 	&"jump",
 	&"double_jump",
 	&"shoot",

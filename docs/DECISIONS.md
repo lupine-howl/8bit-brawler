@@ -4,9 +4,14 @@ Add newest entries at the top. Keep each entry short. Agents must not reverse a 
 
 ---
 
+## 2026-07-28 — Hide builtin squares; gate run/movement
+
+- **Decision:** `CharacterLibrary.include_builtin_placeholders` defaults **false** (square_* folders kept on disk). Horizontal movement requires a `run` anim with ≥ 2 frames (same gating rule as other moves).
+- **Why:** Class play should be student fighters only; movement joins the anim-unlock loop.
+
 ## 2026-07-28 — Ability gating by 2+ frames; double jump; climb anim
 
-- **Decision:** Gated abilities (`jump`, `double_jump`, `climb`, `shoot`, `melee`) unlock only when that SpriteFrames animation has **≥ 2 frames**. Color-square fighters (no frames) keep a full default moveset. Climbing plays `climb` (not `run`). Double jump consumes one air jump when `double_jump` is unlocked.
+- **Decision:** Gated abilities (`run`, `jump`, `double_jump`, `climb`, `shoot`, `melee`) unlock only when that SpriteFrames animation has **≥ 2 frames**. Color-square fighters (no frames) keep a full default moveset. Climbing plays `climb` (not `run`). Double jump consumes one air jump when `double_jump` is unlocked.
 - **Why:** Gives students a clear “finish the anim to earn the move” loop; 1-frame template stubs stay locked on purpose.
 
 ## 2026-07-28 — Select preview ignores y_offset; oneshot attack anims

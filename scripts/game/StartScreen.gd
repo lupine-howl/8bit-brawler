@@ -21,7 +21,7 @@ var _start_cooldown: float = 0.0
 
 func _ready() -> void:
 	var lib: Node = get_node("/root/CharacterLibrary")
-	assert(int(lib.call("get_count")) >= 4)
+	assert(int(lib.call("get_count")) >= 1)
 	_clamp_indices()
 	_refresh_ui()
 	print("StartScreen OK: library has %d fighters" % int(lib.call("get_count")))

@@ -1,23 +1,31 @@
 extends Node
 ## Character library autoload.
-## Built-in square placeholders come from the scene export (or fallback paths).
 ## Student fighters: drop a folder in res://characters/custom/<id>/ with
 ## character.tres — they are scanned and appended automatically.
+## Built-in square_* placeholders stay on disk but are off by default.
 ## Never auto-loads characters/_template/.
 
 signal library_changed
 
 const CUSTOM_ROOT := "res://characters/custom"
 
+## When true, load the colored square_* placeholders (kept for later demos).
+@export var include_builtin_placeholders: bool = false
 @export var characters: Array[Resource] = []
 
 
 func _ready() -> void:
-	if characters.is_empty():
+	if not include_builtin_placeholders:
+		characters.clear()
+	elif characters.is_empty():
 		_load_builtin_placeholders()
 	_apply_identities_from_resource_path()
 	_load_custom_characters()
 	print("CharacterLibrary: %d fighters registered" % characters.size())
+	if include_builtin_placeholders:
+		print("CharacterLibrary: builtin square placeholders ENABLED")
+	else:
+		print("CharacterLibrary: builtin square placeholders disabled")
 
 
 func get_all() -> Array[Resource]:

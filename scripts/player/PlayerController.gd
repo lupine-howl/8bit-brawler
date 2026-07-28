@@ -124,9 +124,13 @@ func _apply_gravity(delta: float) -> void:
 
 func _handle_horizontal(delta: float) -> void:
 	var axis := Input.get_axis(_action("left"), _action("right"))
-	var target_speed := axis * move_speed * _speed_multiplier()
 	if axis != 0.0:
 		facing = 1 if axis > 0.0 else -1
+	if not ability_set.can(&"run"):
+		velocity.x = move_toward(velocity.x, 0.0, friction * delta)
+		return
+	var target_speed := axis * move_speed * _speed_multiplier()
+	if axis != 0.0:
 		velocity.x = move_toward(velocity.x, target_speed, acceleration * delta)
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, friction * delta)
@@ -186,10 +190,13 @@ func _handle_ladder_move(delta: float) -> void:
 	var move_axis := Input.get_axis(_action("left"), _action("right"))
 	if move_axis != 0.0:
 		facing = 1 if move_axis > 0.0 else -1
-	velocity.x = move_axis * move_speed * 0.45 * _speed_multiplier()
+	if ability_set.can(&"run"):
+		velocity.x = move_axis * move_speed * 0.45 * _speed_multiplier()
+	else:
+		velocity.x = 0.0
 	velocity.y = climb_axis * climb_speed
 	# Tiny settle so standing still on a ladder doesn't jitter.
-	if absf(climb_axis) < 0.1 and absf(move_axis) < 0.1:
+	if absf(climb_axis) < 0.1 and absf(velocity.x) < 0.1:
 		velocity = velocity.move_toward(Vector2.ZERO, 600.0 * delta)
 
 

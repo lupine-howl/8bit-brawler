@@ -15,7 +15,7 @@ Do **not** register `_template` itself — it is never auto-loaded.
 ## SpriteFrames tips
 
 - Keep animation names exact: `idle`, `run`, `jump`, `double_jump`, `fall`, `climb`, `shoot`, `melee`, `hurt`, `win`
-- **2+ frames** unlocks that move (`jump`, `double_jump`, `climb`, `shoot`, `melee`)
+- **2+ frames** unlocks that move (`run`, `jump`, `double_jump`, `climb`, `shoot`, `melee`)
 - Keep all frames facing the same way; set `facing` in `character.tres` to match
 - Use `y_offset` to line the feet up with the hitbox
 - Import → Filter = **Nearest** for pixel art
