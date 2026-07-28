@@ -159,6 +159,20 @@ func _compute_spawns() -> void:
 		spawn_points.append(point)
 
 
+## Safe pickup anchors slightly above solid non-hazard tops.
+func get_powerup_positions() -> Array[Vector2]:
+	var points: Array[Vector2] = []
+	for r in range(3, ROWS - 1):
+		for c in range(1, COLS - 1):
+			if not _solid[r][c] or _solid[r - 1][c]:
+				continue
+			var key := Vector2i(c, r)
+			if _hazard_tiles.has(key):
+				continue
+			points.append(Vector2((c + 0.5) * TILE, r * TILE - 12.0))
+	return points
+
+
 func _find_spawn_near(target_col: int) -> Vector2:
 	for radius in range(0, 12):
 		for sign in [-1, 1, 0]:

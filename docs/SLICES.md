@@ -108,29 +108,31 @@ Update this file when you start/finish a slice.
 - **verify:** HUD shows `P# s3 ###`. Melee hits reduce `#` pips; at 0 HP stocks drop and fighter respawns.
 
 ### slice-07 — Projectiles
-- **status:** `todo`
+- **status:** `done`
 - **needs:** slice-06
 - **goal:** Shoot fires bullets with exported tuning.
 - **acceptance:**
-  - [ ] `pX_shoot` spawns projectile in facing direction
-  - [ ] Cooldown respected
-  - [ ] Projectile damages opponents then despawns
-  - [ ] Lifetime / speed / damage exported
+  - [x] `pX_shoot` spawns projectile in facing direction
+  - [x] Cooldown respected
+  - [x] Projectile damages opponents then despawns
+  - [x] Lifetime / speed / damage exported
 - **touch:** `Projectile.gd`, player shoot path
 - **risk:** low
+- **verify:** Shoot with K / `.` / V / `]` — colored bullets fly, damage on hit, despawn. Headless prints `Projectile smoke OK`.
 
 ### slice-08 — Power-up spawner
-- **status:** `todo`
+- **status:** `done`
 - **needs:** slice-07
 - **goal:** Random Speed / Bullets / Jump pickups with ~30s duration.
 - **acceptance:**
-  - [ ] Spawner interval min/max exported
-  - [ ] Three types apply distinct modifiers
-  - [ ] Duration default 30s, exported
-  - [ ] Re-pickup refreshes duration (unless DECISIONS says otherwise)
-  - [ ] HUD or player tint shows active buff
+  - [x] Spawner interval min/max exported
+  - [x] Three types apply distinct modifiers
+  - [x] Duration default 30s, exported
+  - [x] Re-pickup refreshes duration (unless DECISIONS says otherwise)
+  - [x] HUD or player tint shows active buff
 - **touch:** `scripts/powerups/*`, player buff handling, UI
 - **risk:** medium
+- **verify:** S/J/B cubes spawn; pickup tints fighter + HUD codes; re-pickup refreshes. Headless: `PowerUp smoke OK`.
 
 ---
 

@@ -1,8 +1,8 @@
 # Status
 
 **Last updated:** 2026-07-28  
-**Current milestone:** M2 — Combat + power-ups  
-**Next slice:** `slice-07` — Projectiles  
+**Current milestone:** M2 complete → next **M3 Library + start screen**  
+**Next slice:** `slice-09` — CharacterData + CharacterLibrary  
 **Active engine project:** Godot 4.3 — `scenes/Battle.tscn`
 
 ## Snapshot
@@ -14,8 +14,8 @@
 | 4-player input | Done |
 | Placeholder players | Done |
 | Procedural arena | Done |
-| Combat | HP + stocks + melee hitboxes; shoot still stub |
-| Power-ups | Buff timers API only |
+| Combat | HP/stocks, melee, projectiles |
+| Power-ups | Done — S/J/B spawner, 30s refresh, tint + HUD |
 | Character library | Not started |
 | Start screen | Not started |
 | Student template | Stub guide only |
@@ -23,9 +23,9 @@
 
 ## Recently completed
 
-- `slice-06`: `Health`, `MeleeHitbox`, Battle life HUD, KO/respawn/eliminate
-- `slice-05`: procedural arena
-- `slice-04`…`slice-00`: prior M0/M1 work
+- `slice-08`: PowerUp + PowerUpSpawner, buff tint/HUD
+- `slice-07`: projectiles (included if merging to main from this stack)
+- `slice-06`…`slice-00`: prior work
 
 ## Blockers
 
@@ -33,6 +33,6 @@
 
 ## Playtest notes
 
-- Top HUD: `P1 s3 ###` (stocks + HP pips)
-- Melee: P1 `J`, P2 `,`, P3 `C`, P4 `[`
-- 0 HP → lose stock, respawn; 0 stocks → OUT (hidden)
+- Colored cubes: **S** speed, **J** jump, **B** bullets
+- Duration 30s; same pickup again refreshes
+- Active buffs tint the square and append `S`/`J`/`B` on the life HUD
