@@ -20,28 +20,46 @@ Drop an 8-bit fighter into the game — including **animated sprites** — witho
    - **facing** — `Right` or `Left` (match how your art is drawn)
    - **y_offset** — nudge sprite up/down vs the hitbox in battle (negative = up; select screen stays centered)
 3. Open **`sprites/frames.tres`** (SpriteFrames editor in Godot)
-   - For `idle`, `run`, `jump`, `fall`, `shoot`, `melee`, `hurt`, `win`:
-     - add frames (PNGs or **Add frames from sprite sheet**)
+   - For each anim you want:
+     - add **at least 2 frames** to unlock that move (see gating below)
      - set **Speed (FPS)** and **Loop**
 4. Press **F5**. Your fighter is **autoloaded** onto the start screen — idle plays in the selector when frames exist.
 
 > Do **not** leave your fighter in `_template/`. Always copy into `characters/custom/`.  
 > `id` and folder path are filled automatically (hidden in the inspector).
 
-### Required animation names
+### Animation names
 
-| Anim | Loop? | When it plays |
-|------|-------|----------------|
-| `idle` | yes | Standing |
-| `run` | yes | Moving on ground |
-| `jump` | no | Going up |
-| `fall` | yes | Falling |
-| `shoot` | no | Shooting |
-| `melee` | no | Melee |
-| `hurt` | no | Optional |
-| `win` | yes | Optional |
+| Anim | Loop? | Unlocks / when it plays |
+|------|-------|-------------------------|
+| `idle` | yes | Standing (presentation) |
+| `run` | yes | Moving on ground (presentation) |
+| `jump` | no | **Jump** (2+ frames required) |
+| `double_jump` | no | **Double jump** (2+ frames required) |
+| `fall` | yes | Falling (presentation) |
+| `climb` | yes | **Ladder climb** (2+ frames required) |
+| `shoot` | no | **Shoot** (2+ frames required) |
+| `melee` | no | **Melee** (2+ frames required) |
+| `hurt` | no | Optional presentation |
+| `win` | yes | Optional presentation |
 
 Names must match **exactly** (lowercase). Draw all frames facing the same way, then set **facing** in `character.tres` to match.
+
+### Ability gating
+
+Moves unlock from your SpriteFrames:
+
+- An ability is **active only if** its animation exists and has **more than 1 frame**
+- Template placeholders are 1 frame each → **locked** until you add frames
+- Color-square fighters (no sprites) keep a full moveset for demos
+
+| Ability | Required anim |
+|---------|----------------|
+| Jump | `jump` |
+| Double jump | `double_jump` |
+| Climb | `climb` |
+| Shoot | `shoot` |
+| Melee | `melee` |
 
 ### Sprite sheet tips
 
@@ -51,20 +69,21 @@ Names must match **exactly** (lowercase). Draw all frames facing the same way, t
 
 ### Shortcuts
 
-- Only `sprites/<name>.png` files (no `frames.tres`) → one-frame anims at ~8 FPS
-- No sprites at all → colored square from `primary_color`
+- Only `sprites/<name>.png` files (no `frames.tres`) → one-frame anims at ~8 FPS (still locked until you add a second frame in frames.tres)
+- No sprites at all → colored square from `primary_color` (all moves available)
 
 ## Fast path — color square only
 
 1. Copy `_template/` (or a `square_*` folder) into `characters/custom/<your_id>/`
 2. Edit `character.tres` display name + color
-3. Run — no sprites required
+3. Delete or ignore `sprites/` if you want a square
+4. Run — full moveset, no sprites required
 
 ## Checklist
 
 - [ ] Folder is `characters/custom/<your_id>/` (not `_template`)
 - [ ] Folder name is unique (that becomes the id)
-- [ ] (Optional) `sprites/frames.tres` edited for FPS / frames
+- [ ] Moves you want have **2+ frames** in `sprites/frames.tres`
 - [ ] Start screen lists your fighter after F5
 
 ## How loading works
@@ -76,10 +95,6 @@ Names must match **exactly** (lowercase). Draw all frames facing the same way, t
 | `characters/_template/` | **No** — copy source only |
 
 You do **not** need to edit `scenes/CharacterLibrary.tscn`, and you do **not** need to set `id` or `folder_path` in `character.tres`.
-
-## Ability gating (later)
-
-Still deferred — all moves work even if an anim is missing.
 
 ## Start screen controls
 
@@ -93,3 +108,5 @@ Still deferred — all moves work even if an anim is missing.
 ## Battle tips
 
 - **F1** new arena · **Esc** menu · melee blocks (3 hits) to dig out if stuck
+- Double jump: press Jump again in the air (if unlocked)
+- Climb: Up/Down on ladders (if unlocked)

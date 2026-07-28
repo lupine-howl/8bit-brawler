@@ -4,6 +4,11 @@ Add newest entries at the top. Keep each entry short. Agents must not reverse a 
 
 ---
 
+## 2026-07-28 — Ability gating by 2+ frames; double jump; climb anim
+
+- **Decision:** Gated abilities (`jump`, `double_jump`, `climb`, `shoot`, `melee`) unlock only when that SpriteFrames animation has **≥ 2 frames**. Color-square fighters (no frames) keep a full default moveset. Climbing plays `climb` (not `run`). Double jump consumes one air jump when `double_jump` is unlocked.
+- **Why:** Gives students a clear “finish the anim to earn the move” loop; 1-frame template stubs stay locked on purpose.
+
 ## 2026-07-28 — Select preview ignores y_offset; oneshot attack anims
 
 - **Decision:** Character select portraits stay centered (ignore battle `y_offset`, scale-to-fit). `PlayerVisual.play_oneshot` locks melee/shoot/hurt until the anim duration ends so locomotion cannot overwrite them.

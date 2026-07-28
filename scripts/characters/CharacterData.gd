@@ -7,7 +7,8 @@ extends Resource
 enum Facing { RIGHT, LEFT }
 
 const ANIM_NAMES := [
-	&"idle", &"run", &"jump", &"fall", &"shoot", &"melee", &"hurt", &"win",
+	&"idle", &"run", &"jump", &"double_jump", &"fall", &"climb",
+	&"shoot", &"melee", &"hurt", &"win",
 ]
 
 @export var display_name: String = "Fighter"
@@ -74,7 +75,10 @@ static func _build_frames_from_pngs(folder: String) -> SpriteFrames:
 			continue
 		frames.add_animation(anim)
 		frames.set_animation_speed(anim, 8.0)
-		frames.set_animation_loop(anim, anim == &"idle" or anim == &"run" or anim == &"fall" or anim == &"win")
+		frames.set_animation_loop(
+			anim,
+			anim == &"idle" or anim == &"run" or anim == &"fall" or anim == &"climb" or anim == &"win",
+		)
 		frames.add_frame(anim, tex)
 		any = true
 	return frames if any else null

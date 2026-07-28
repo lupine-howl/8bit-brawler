@@ -1,19 +1,37 @@
-[gd_resource type="SpriteFrames" load_steps=9 format=3]
+[gd_resource type="SpriteFrames" load_steps=11 format=3]
 
-[ext_resource type="Texture2D" path="res://characters/_template/sprites/fall.png" id="1_dnssr"]
-[ext_resource type="Texture2D" path="res://characters/_template/sprites/hurt.png" id="2_tyv4e"]
-[ext_resource type="Texture2D" path="res://characters/_template/sprites/idle.png" id="3_tem88"]
-[ext_resource type="Texture2D" path="res://characters/_template/sprites/jump.png" id="4_x6u84"]
-[ext_resource type="Texture2D" path="res://characters/_template/sprites/melee.png" id="5_jcrq7"]
-[ext_resource type="Texture2D" path="res://characters/_template/sprites/run.png" id="6_q7hsc"]
-[ext_resource type="Texture2D" path="res://characters/_template/sprites/shoot.png" id="7_nsu8p"]
-[ext_resource type="Texture2D" path="res://characters/_template/sprites/win.png" id="8_tumrd"]
+[ext_resource type="Texture2D" path="res://characters/_template/sprites/climb.png" id="1_rth6s"]
+[ext_resource type="Texture2D" path="res://characters/_template/sprites/double_jump.png" id="2_sh4gv"]
+[ext_resource type="Texture2D" path="res://characters/_template/sprites/fall.png" id="3_xh3mb"]
+[ext_resource type="Texture2D" path="res://characters/_template/sprites/hurt.png" id="4_ox6yo"]
+[ext_resource type="Texture2D" path="res://characters/_template/sprites/idle.png" id="5_f2t38"]
+[ext_resource type="Texture2D" path="res://characters/_template/sprites/jump.png" id="6_yw4j0"]
+[ext_resource type="Texture2D" path="res://characters/_template/sprites/melee.png" id="7_icx4s"]
+[ext_resource type="Texture2D" path="res://characters/_template/sprites/run.png" id="8_houo5"]
+[ext_resource type="Texture2D" path="res://characters/_template/sprites/shoot.png" id="9_gp1yi"]
+[ext_resource type="Texture2D" path="res://characters/_template/sprites/win.png" id="10_7ludb"]
 
 [resource]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("1_dnssr")
+"texture": ExtResource("1_rth6s")
+}],
+"loop": true,
+"name": &"climb",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_sh4gv")
+}],
+"loop": false,
+"name": &"double_jump",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_xh3mb")
 }],
 "loop": true,
 "name": &"fall",
@@ -21,7 +39,7 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("2_tyv4e")
+"texture": ExtResource("4_ox6yo")
 }],
 "loop": false,
 "name": &"hurt",
@@ -29,7 +47,7 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("3_tem88")
+"texture": ExtResource("5_f2t38")
 }],
 "loop": true,
 "name": &"idle",
@@ -37,7 +55,7 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("4_x6u84")
+"texture": ExtResource("6_yw4j0")
 }],
 "loop": false,
 "name": &"jump",
@@ -45,7 +63,7 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("5_jcrq7")
+"texture": ExtResource("7_icx4s")
 }],
 "loop": false,
 "name": &"melee",
@@ -53,7 +71,7 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("6_q7hsc")
+"texture": ExtResource("8_houo5")
 }],
 "loop": true,
 "name": &"run",
@@ -61,7 +79,7 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("7_nsu8p")
+"texture": ExtResource("9_gp1yi")
 }],
 "loop": false,
 "name": &"shoot",
@@ -69,7 +87,7 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("8_tumrd")
+"texture": ExtResource("10_7ludb")
 }],
 "loop": true,
 "name": &"win",
