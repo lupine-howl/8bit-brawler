@@ -172,6 +172,9 @@ func _perform_jump(is_double: bool) -> void:
 	_jump_buffer_left = 0.0
 	_coyote_left = 0.0
 	_climbing = false
+	var sfx: Node = get_node_or_null("/root/Sfx")
+	if sfx:
+		sfx.call("jump")
 	if is_double:
 		_air_jumps_left = maxi(_air_jumps_left - 1, 0)
 		if visual.has_method("play_oneshot"):
@@ -362,16 +365,18 @@ func _update_buff_visual() -> void:
 		)
 
 
-## Central damage entry (hazards, melee, future bullets).
-func take_damage(amount: float, from_global: Vector2 = Vector2.ZERO) -> void:
+## Central damage entry (hazards, melee, bullets). Optional attacker for scoring.
+func take_damage(amount: float, from_global: Vector2 = Vector2.ZERO, from_player: Node = null) -> void:
 	if amount <= 0.0 or _hurt_invuln_left > 0.0 or _invuln_buff_left > 0.0 or _dying:
 		return
 	if bool(health.get("is_eliminated")):
 		return
 	var stocks_before: int = int(health.get("stocks"))
+	var eliminated_before: bool = bool(health.get("is_eliminated"))
 	if not bool(health.call("apply_damage", amount)):
 		return
 	_hurt_invuln_left = 0.45
+	_score_damage(from_player, stocks_before, eliminated_before)
 	if visual.has_method("play_oneshot"):
 		visual.call("play_oneshot", &"hurt")
 	else:
@@ -384,6 +389,22 @@ func take_damage(amount: float, from_global: Vector2 = Vector2.ZERO) -> void:
 		push_dir = 1 if global_position.x >= from_global.x else -1
 	velocity.x = knockback_force * push_dir
 	velocity.y = minf(velocity.y, jump_velocity * 0.35)
+
+
+func _score_damage(from_player: Node, stocks_before: int, eliminated_before: bool) -> void:
+	if from_player == null or not is_instance_valid(from_player):
+		return
+	if from_player == self:
+		return
+	var gm: Node = get_node_or_null("/root/GameManager")
+	if gm == null:
+		return
+	var attacker_index: int = int(from_player.get("player_index"))
+	gm.call("register_hit", attacker_index)
+	var stock_lost := int(health.get("stocks")) < stocks_before
+	var just_eliminated := bool(health.get("is_eliminated")) and not eliminated_before
+	if stock_lost or just_eliminated:
+		gm.call("register_kill", attacker_index)
 
 
 func apply_spring(impulse_y: float) -> void:
@@ -411,6 +432,9 @@ func _spawn_projectile() -> void:
 	)
 	parent.add_child(bullet)
 	bullet.global_position = global_position + Vector2(facing * 10.0, 0.0)
+	var sfx: Node = get_node_or_null("/root/Sfx")
+	if sfx:
+		sfx.call("shoot")
 
 
 func apply_character_data(data: Resource) -> void:

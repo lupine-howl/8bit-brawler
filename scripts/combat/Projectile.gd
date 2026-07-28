@@ -59,5 +59,5 @@ func _on_body_entered(body: Node) -> void:
 	if body == owner_player:
 		return
 	if body != null and body.has_method("take_damage"):
-		body.take_damage(damage, global_position)
+		body.take_damage(damage, global_position, owner_player)
 		queue_free()

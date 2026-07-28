@@ -4,11 +4,28 @@ extends Node
 const START_SCENE := "res://scenes/StartScreen.tscn"
 const BATTLE_SCENE := "res://scenes/Battle.tscn"
 
+const POINTS_HIT := 1
+const POINTS_KILL := 5
+const POINTS_LAST_STANDING := 10
+
+const DURATION_OPTIONS: Array[int] = [30, 45, 60, 90, 120]
+const ROUND_OPTIONS: Array[int] = [1, 2, 3, 4, 5]
+
 ## Selected CharacterData resources for P1–P4 (null = not playing).
 var selected_characters: Array = [null, null, null, null]
 ## Who locked in during select (false = sit out this match).
 var active_players: Array = [false, false, false, false]
 var arena_seed: int = -1
+
+## Match settings (splash-configurable).
+var round_duration_seconds: int = 60
+var total_rounds: int = 3
+var current_round: int = 0
+## Cumulative scores for P1–P4.
+var scores: Array[int] = [0, 0, 0, 0]
+var match_active: bool = false
+## Headless smoke only auto-starts one full match.
+var headless_match_done: bool = false
 
 
 func _ready() -> void:
@@ -47,6 +64,58 @@ func active_player_count() -> int:
 		if flag:
 			n += 1
 	return n
+
+
+func cycle_duration(delta_steps: int) -> void:
+	var idx := DURATION_OPTIONS.find(round_duration_seconds)
+	if idx < 0:
+		idx = 2
+	idx = posmod(idx + delta_steps, DURATION_OPTIONS.size())
+	round_duration_seconds = DURATION_OPTIONS[idx]
+
+
+func cycle_rounds(delta_steps: int) -> void:
+	var idx := ROUND_OPTIONS.find(total_rounds)
+	if idx < 0:
+		idx = 2
+	idx = posmod(idx + delta_steps, ROUND_OPTIONS.size())
+	total_rounds = ROUND_OPTIONS[idx]
+
+
+func get_score(player_index: int) -> int:
+	if player_index < 1 or player_index > 4:
+		return 0
+	return scores[player_index - 1]
+
+
+func add_score(player_index: int, amount: int) -> void:
+	if player_index < 1 or player_index > 4 or amount == 0:
+		return
+	scores[player_index - 1] = maxi(scores[player_index - 1] + amount, 0)
+
+
+func register_hit(attacker_index: int) -> void:
+	add_score(attacker_index, POINTS_HIT)
+	var sfx: Node = get_node_or_null("/root/Sfx")
+	if sfx:
+		sfx.call("hit")
+
+
+func register_kill(attacker_index: int) -> void:
+	add_score(attacker_index, POINTS_KILL)
+	var sfx: Node = get_node_or_null("/root/Sfx")
+	if sfx:
+		sfx.call("kill")
+
+
+func register_last_standing(player_index: int) -> void:
+	add_score(player_index, POINTS_LAST_STANDING)
+
+
+func reset_match_state() -> void:
+	scores = [0, 0, 0, 0]
+	current_round = 0
+	match_active = false
 
 
 func ensure_default_selections() -> void:
@@ -97,10 +166,34 @@ func pick_unique_random_character() -> Resource:
 func start_battle(seed_value: int = -1) -> void:
 	ensure_default_selections()
 	arena_seed = seed_value
+	scores = [0, 0, 0, 0]
+	current_round = 1
+	match_active = true
 	get_tree().change_scene_to_file(BATTLE_SCENE)
+
+
+func advance_round() -> bool:
+	## Returns true if another battle round should load.
+	if current_round >= total_rounds:
+		match_active = false
+		return false
+	current_round += 1
+	arena_seed = -1
+	return true
 
 
 func return_to_start() -> void:
 	selected_characters = [null, null, null, null]
 	active_players = [false, false, false, false]
+	reset_match_state()
 	get_tree().change_scene_to_file(START_SCENE)
+
+
+func ranked_players() -> Array:
+	## [{index, score}, ...] highest score first.
+	var rows: Array = []
+	for i in range(4):
+		if active_players[i]:
+			rows.append({"index": i + 1, "score": scores[i]})
+	rows.sort_custom(func(a, b): return int(a["score"]) > int(b["score"]))
+	return rows

@@ -105,6 +105,18 @@ You do **not** need to edit `scenes/CharacterLibrary.tscn`, and you do **not** n
 | Change fighter | Left / Right |
 | Ready toggle | Jump |
 | Start early | Enter / Shoot (after the 20s timer has started) |
+| Level length | `[` / `]` (30–120s) |
+| Round count | `-` / `=` (1–5) |
+
+### Scoring
+
+| Event | Points |
+|-------|--------|
+| Hit | +1 |
+| Kill (stock lost) | +5 |
+| Last man standing | +10 |
+
+Play N rounds (new arena each time), then a final leaderboard, then back to the title.
 
 ## Battle tips
 

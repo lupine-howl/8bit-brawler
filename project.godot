@@ -21,6 +21,7 @@ config/icon="res://icon.svg"
 InputMapSetup="*res://scripts/game/InputMapSetup.gd"
 CharacterLibrary="*res://scenes/CharacterLibrary.tscn"
 GameManager="*res://scripts/game/GameManager.gd"
+Sfx="*res://scripts/game/Sfx.gd"
 
 [display]
 

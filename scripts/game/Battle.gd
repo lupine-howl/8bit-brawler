@@ -1,8 +1,8 @@
 extends Node2D
-## 4-player battle on a procedurally generated 3×3-screen arena.
+## Multi-round battle: timer or last-man-standing ends each level, then scores / final board.
 
 @export var arena_seed: int = -1 ## -1 = random each run (overridden by GameManager when set)
-@export var regenerate_with_key: bool = true ## Press F1 to rebuild arena
+@export var regenerate_with_key: bool = true ## Press F1 to rebuild arena (idle only)
 
 @onready var _level_generator: Node2D = $LevelGenerator
 @onready var _players_root: Node2D = $Players
@@ -12,6 +12,15 @@ extends Node2D
 @onready var _hud: CanvasLayer = $HUD
 @onready var _camera: Camera2D = $ArenaCamera
 @onready var _legacy_bg: ColorRect = $Background
+
+var _round_time_left: float = 60.0
+var _round_running: bool = false
+var _overlay_mode: StringName = &"" ## "", "round", "final"
+var _overlay_layer: CanvasLayer
+var _overlay_title: Label
+var _overlay_body: Label
+var _overlay_hint: Label
+var _auto_advance_left: float = -1.0
 
 
 func _ready() -> void:
@@ -23,10 +32,13 @@ func _ready() -> void:
 				gm.call("set_active", i, true)
 			gm.call("ensure_default_selections")
 		arena_seed = int(gm.get("arena_seed"))
+		if int(gm.get("current_round")) <= 0:
+			gm.set("current_round", 1)
+			gm.set("match_active", true)
 	if _legacy_bg != null:
 		_legacy_bg.visible = false
-	_build_arena_and_place_players()
-	_hud.call("bind_players", _players_root.get_children())
+	_ensure_overlay()
+	_start_round()
 	# Smokes are headless-only (a leftover speed buff was tinting P1 cyan in normal play).
 	if DisplayServer.get_name() == "headless":
 		var active := _active_players()
@@ -35,13 +47,41 @@ func _ready() -> void:
 			_smoke_test_powerup(active[0])
 			_smoke_test_mining()
 			_smoke_test_sprites(active[0])
+			_smoke_test_scoring(active)
+
+
+func _process(delta: float) -> void:
+	if _overlay_mode != &"":
+		if _auto_advance_left >= 0.0:
+			_auto_advance_left = maxf(_auto_advance_left - delta, 0.0)
+			if _auto_advance_left <= 0.0:
+				_auto_advance_left = -1.0
+				_confirm_overlay()
+		return
+	if not _round_running:
+		return
+	_round_time_left = maxf(_round_time_left - delta, 0.0)
+	_refresh_hud_chrome()
+	if _round_time_left <= 0.0:
+		_end_round(false)
+		return
+	if _living_active_count() <= 1 and _active_players().size() > 1:
+		_end_round(true)
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _overlay_mode != &"":
+		if event is InputEventKey and event.pressed and not event.echo:
+			if event.physical_keycode == KEY_ENTER or event.physical_keycode == KEY_SPACE:
+				_confirm_overlay()
+		return
 	if regenerate_with_key and event is InputEventKey and event.pressed and not event.echo:
 		if event.physical_keycode == KEY_F1:
-			arena_seed = -1
+			# Practice rebuild only when not in a scored match.
 			var gm: Node = get_node_or_null("/root/GameManager")
+			if gm != null and bool(gm.get("match_active")):
+				return
+			arena_seed = -1
 			if gm != null:
 				gm.set("arena_seed", -1)
 			_build_arena_and_place_players()
@@ -55,7 +95,207 @@ func _unhandled_input(event: InputEvent) -> void:
 	_try_late_join(event)
 
 
+func _start_round() -> void:
+	var gm: Node = get_node_or_null("/root/GameManager")
+	_round_running = true
+	_overlay_mode = &""
+	_hide_overlay()
+	if gm != null:
+		_round_time_left = float(gm.get("round_duration_seconds"))
+		arena_seed = int(gm.get("arena_seed"))
+	else:
+		_round_time_left = 60.0
+	_set_players_frozen(false)
+	_build_arena_and_place_players()
+	_hud.call("bind_players", _players_root.get_children())
+	_refresh_hud_chrome()
+
+
+func _end_round(by_last_standing: bool) -> void:
+	if not _round_running:
+		return
+	_round_running = false
+	_set_players_frozen(true)
+	_clear_projectiles()
+	_powerup_spawner.call("stop_spawning")
+	_powerup_spawner.call("clear_pickups")
+	var gm: Node = get_node_or_null("/root/GameManager")
+	var lms_index := -1
+	if by_last_standing:
+		lms_index = _sole_living_player_index()
+		if lms_index > 0 and gm != null:
+			gm.call("register_last_standing", lms_index)
+	var sfx: Node = get_node_or_null("/root/Sfx")
+	if sfx:
+		sfx.call("round_end")
+	var more := false
+	if gm != null:
+		more = int(gm.get("current_round")) < int(gm.get("total_rounds"))
+	_show_round_overlay(lms_index, more)
+	if DisplayServer.get_name() == "headless":
+		_auto_advance_left = 0.35
+	else:
+		_auto_advance_left = 4.0
+
+
+func _confirm_overlay() -> void:
+	if _overlay_mode == &"final":
+		var gm: Node = get_node_or_null("/root/GameManager")
+		if gm != null:
+			gm.call("return_to_start")
+		return
+	if _overlay_mode != &"round":
+		return
+	var gm2: Node = get_node_or_null("/root/GameManager")
+	if gm2 == null:
+		return
+	if bool(gm2.call("advance_round")):
+		_start_round()
+	else:
+		_show_final_overlay()
+		if DisplayServer.get_name() == "headless":
+			_auto_advance_left = 0.35
+		else:
+			_auto_advance_left = 6.0
+
+
+func _show_round_overlay(lms_index: int, more_rounds: bool) -> void:
+	_overlay_mode = &"round"
+	var gm: Node = get_node("/root/GameManager")
+	var round_n: int = int(gm.get("current_round"))
+	var total: int = int(gm.get("total_rounds"))
+	_overlay_title.text = "Round %d / %d over" % [round_n, total]
+	var lines: PackedStringArray = PackedStringArray()
+	if lms_index > 0:
+		lines.append("Last standing: P%d (+10)" % lms_index)
+	else:
+		lines.append("Time up!")
+	lines.append("")
+	for row in gm.call("ranked_players"):
+		lines.append("P%d  %d pts" % [int(row["index"]), int(row["score"])])
+	_overlay_body.text = "\n".join(lines)
+	if more_rounds:
+		_overlay_hint.text = "Enter · next level"
+	else:
+		_overlay_hint.text = "Enter · final scores"
+	_overlay_layer.visible = true
+
+
+func _show_final_overlay() -> void:
+	_overlay_mode = &"final"
+	var gm: Node = get_node("/root/GameManager")
+	var sfx: Node = get_node_or_null("/root/Sfx")
+	if sfx:
+		sfx.call("victory")
+	_overlay_title.text = "Final scores"
+	var lines: PackedStringArray = PackedStringArray()
+	var ranked: Array = gm.call("ranked_players")
+	var place := 1
+	for row in ranked:
+		var medal := "#" + str(place)
+		if place == 1:
+			medal = "WIN"
+		lines.append("%s  P%d  %d pts" % [medal, int(row["index"]), int(row["score"])])
+		place += 1
+	_overlay_body.text = "\n".join(lines)
+	_overlay_hint.text = "Enter · back to title"
+	_overlay_layer.visible = true
+	print("Battle: final leaderboard shown")
+
+
+func _ensure_overlay() -> void:
+	if _overlay_layer != null and is_instance_valid(_overlay_layer):
+		return
+	_overlay_layer = CanvasLayer.new()
+	_overlay_layer.name = "RoundOverlay"
+	_overlay_layer.layer = 20
+	_overlay_layer.visible = false
+	add_child(_overlay_layer)
+	var dim := ColorRect.new()
+	dim.size = Vector2(320, 180)
+	dim.color = Color(0.05, 0.06, 0.1, 0.72)
+	_overlay_layer.add_child(dim)
+	_overlay_title = Label.new()
+	_overlay_title.position = Vector2(8, 28)
+	_overlay_title.size = Vector2(304, 20)
+	_overlay_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_overlay_title.add_theme_font_size_override("font_size", 14)
+	_overlay_title.add_theme_color_override("font_color", Color("ece0c7"))
+	_overlay_layer.add_child(_overlay_title)
+	_overlay_body = Label.new()
+	_overlay_body.position = Vector2(40, 56)
+	_overlay_body.size = Vector2(240, 90)
+	_overlay_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_overlay_body.add_theme_font_size_override("font_size", 10)
+	_overlay_body.add_theme_color_override("font_color", Color("a8e6cf"))
+	_overlay_layer.add_child(_overlay_body)
+	_overlay_hint = Label.new()
+	_overlay_hint.position = Vector2(8, 150)
+	_overlay_hint.size = Vector2(304, 16)
+	_overlay_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_overlay_hint.add_theme_font_size_override("font_size", 8)
+	_overlay_hint.add_theme_color_override("font_color", Color("e8c84a"))
+	_overlay_layer.add_child(_overlay_hint)
+
+
+func _hide_overlay() -> void:
+	if _overlay_layer:
+		_overlay_layer.visible = false
+
+
+func _refresh_hud_chrome() -> void:
+	var gm: Node = get_node_or_null("/root/GameManager")
+	var round_n := 1
+	var total := 1
+	if gm != null:
+		round_n = int(gm.get("current_round"))
+		total = int(gm.get("total_rounds"))
+	var secs := int(ceil(_round_time_left))
+	_seed_label.text = "R%d/%d  %ds  Esc quit" % [round_n, total, secs]
+	if _hud.has_method("set_scores_from_manager"):
+		_hud.call("set_scores_from_manager")
+
+
+func _living_active_count() -> int:
+	var n := 0
+	for player in _active_players():
+		var health: Node = player.get_node_or_null("Health")
+		if health != null and not bool(health.get("is_eliminated")):
+			n += 1
+	return n
+
+
+func _sole_living_player_index() -> int:
+	var living: Array = []
+	for player in _active_players():
+		var health: Node = player.get_node_or_null("Health")
+		if health != null and not bool(health.get("is_eliminated")):
+			living.append(int(player.get("player_index")))
+	if living.size() == 1:
+		return int(living[0])
+	return -1
+
+
+func _set_players_frozen(frozen: bool) -> void:
+	for player in _players_root.get_children():
+		if frozen:
+			player.set("_controls_enabled", false)
+			player.velocity = Vector2.ZERO
+		else:
+			var gm: Node = get_node_or_null("/root/GameManager")
+			var idx: int = int(player.get("player_index"))
+			var active := gm == null or bool(gm.call("is_player_active", idx))
+			player.set("_controls_enabled", active)
+
+
+func _clear_projectiles() -> void:
+	for child in _projectiles.get_children():
+		child.queue_free()
+
+
 func _try_late_join(event: InputEvent) -> void:
+	if not _round_running:
+		return
 	var gm: Node = get_node_or_null("/root/GameManager")
 	if gm == null:
 		return
@@ -132,6 +372,7 @@ func _build_arena_and_place_players() -> void:
 		player.global_position = spawns[i]
 		player.velocity = Vector2.ZERO
 		player.visible = true
+		player.set("_controls_enabled", true)
 		if gm != null:
 			var data: Resource = gm.call("get_selection", idx)
 			if data != null and player.has_method("apply_character_data"):
@@ -148,14 +389,18 @@ func _build_arena_and_place_players() -> void:
 	_powerup_spawner.call("clear_pickups")
 	_powerup_spawner.call("start_spawning")
 	_configure_camera()
-	if DisplayServer.get_name() == "headless" and active_list.size() > 0:
+	if DisplayServer.get_name() == "headless" and active_list.size() > 0 and _overlay_mode == &"":
 		_smoke_test_damage(active_list[0])
 	var used_seed: int = int(_level_generator.get("last_seed_used"))
-	var world: Rect2 = _level_generator.call("get_world_rect")
-	_seed_label.text = "seed %d  (F1 new, Esc menu)" % used_seed
+	if gm != null:
+		gm.set("arena_seed", used_seed)
 	print(
-		"Battle OK: %d active players seed=%d world=%dx%d"
-		% [active_list.size(), used_seed, int(world.size.x), int(world.size.y)]
+		"Battle OK: %d active players seed=%d round=%s"
+		% [
+			active_list.size(),
+			used_seed,
+			str(gm.get("current_round")) if gm else "?",
+		]
 	)
 
 
@@ -172,6 +417,18 @@ func _configure_camera() -> void:
 		_camera.limit_top = int(world.position.y)
 		_camera.limit_right = int(world.end.x)
 		_camera.limit_bottom = int(world.end.y)
+
+
+func _smoke_test_scoring(active: Array) -> void:
+	var gm: Node = get_node_or_null("/root/GameManager")
+	assert(gm != null)
+	if active.size() >= 2:
+		var a: Node = active[0]
+		var b: Node = active[1]
+		var before: int = int(gm.call("get_score", int(a.get("player_index"))))
+		b.call("take_damage", 1.0, a.global_position, a)
+		assert(int(gm.call("get_score", int(a.get("player_index")))) >= before + 1)
+	print("Scoring smoke OK")
 
 
 func _smoke_test_damage(player: Node) -> void:

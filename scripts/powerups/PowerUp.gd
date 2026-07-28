@@ -93,4 +93,7 @@ func _on_body_entered(body: Node) -> void:
 		return
 	_claimed = true
 	body.call("apply_buff", buff_type, duration_seconds)
+	var sfx: Node = get_node_or_null("/root/Sfx")
+	if sfx:
+		sfx.call("pickup")
 	queue_free()

@@ -1,6 +1,7 @@
 extends Node2D
 ## Character select with a 20s window after the first ready player.
 ## Avatars stay unique across joined players.
+## [ ] / [ ] cycle level time · - / = cycle rounds.
 
 const PLAYER_SLOT_COUNT := 4
 const SELECT_TIMER_SECONDS := 20.0
@@ -17,6 +18,7 @@ var _start_cooldown: float = 0.0
 @onready var _slots_label: Label = $UI/SlotsLabel
 @onready var _roster_label: Label = $UI/RosterLabel
 @onready var _timer_label: Label = $UI/TimerLabel
+@onready var _settings_label: Label = $UI/SettingsLabel
 
 
 func _ready() -> void:
@@ -44,6 +46,23 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
+		# Match settings (always available on splash).
+		if event.physical_keycode == KEY_BRACKETLEFT:
+			get_node("/root/GameManager").call("cycle_duration", -1)
+			_refresh_ui()
+			return
+		if event.physical_keycode == KEY_BRACKETRIGHT:
+			get_node("/root/GameManager").call("cycle_duration", 1)
+			_refresh_ui()
+			return
+		if event.physical_keycode == KEY_MINUS:
+			get_node("/root/GameManager").call("cycle_rounds", -1)
+			_refresh_ui()
+			return
+		if event.physical_keycode == KEY_EQUAL:
+			get_node("/root/GameManager").call("cycle_rounds", 1)
+			_refresh_ui()
+			return
 		# Enter skips the remaining timer once at least one fighter is ready.
 		if event.physical_keycode == KEY_ENTER and _ready_count() > 0 and _timer_active:
 			_finish_select_window()
@@ -152,6 +171,7 @@ func _sync_game_manager() -> void:
 
 func _refresh_ui() -> void:
 	var lib: Node = get_node("/root/CharacterLibrary")
+	var gm: Node = get_node("/root/GameManager")
 	var roster_parts: PackedStringArray = PackedStringArray()
 	for data in lib.call("get_all"):
 		roster_parts.append(str(data.get("display_name")))
@@ -180,7 +200,11 @@ func _refresh_ui() -> void:
 	else:
 		_timer_label.text = "First ready starts 20s timer"
 
-	_hint.text = "Any key joins  Left/Right pick  Jump ready  (unique fighters)"
+	var duration: int = int(gm.get("round_duration_seconds"))
+	var rounds: int = int(gm.get("total_rounds"))
+	_settings_label.text = "Level %ds · %d rounds   [] time  -/= rounds" % [duration, rounds]
+
+	_hint.text = "Join · Left/Right pick · Jump ready · unique fighters"
 	_title.text = "8bit-brawler"
 	_refresh_previews()
 
@@ -218,6 +242,13 @@ func _finish_select_window() -> void:
 
 
 func _auto_start_headless() -> void:
+	var gm: Node = get_node("/root/GameManager")
+	if bool(gm.get("headless_match_done")):
+		print("StartScreen: headless match already completed — idle")
+		return
+	gm.set("headless_match_done", true)
+	gm.set("round_duration_seconds", 2)
+	gm.set("total_rounds", 2)
 	_joined[0] = true
 	_joined[1] = true
 	_indices[0] = 0
@@ -225,7 +256,7 @@ func _auto_start_headless() -> void:
 	_ready_flags[0] = true
 	_ready_flags[1] = true
 	_sync_game_manager()
-	get_node("/root/GameManager").call("start_battle", 42)
+	gm.call("start_battle", 42)
 	print("StartScreen: headless auto-start battle seed=42 (P1+P2)")
 
 
