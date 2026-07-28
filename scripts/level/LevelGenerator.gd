@@ -21,6 +21,7 @@ const SpringScript := preload("res://scripts/level/SpringBoard.gd")
 const MovingPlatformScript := preload("res://scripts/level/MovingPlatform.gd")
 const LadderScript := preload("res://scripts/level/Ladder.gd")
 const Palette := preload("res://scripts/level/ArenaPalette.gd")
+const ChaserScript := preload("res://scripts/enemies/ChaserEnemy.gd")
 
 @export var arena_seed: int = -1:
 	set(value):
@@ -38,10 +39,13 @@ const Palette := preload("res://scripts/level/ArenaPalette.gd")
 @export var moving_platform_count_min: int = 2
 @export var moving_platform_count_max: int = 4
 @export var moving_platform_speed: float = 36.0
+@export var chaser_count_min: int = 2
+@export var chaser_count_max: int = 4
 
 ## World-space spawn positions (center of player feet-ish), filled by generate().
 var spawn_points: Array[Vector2] = []
 var last_seed_used: int = 0
+var last_background_color: Color = Palette.BACKGROUND
 
 var _rng := RandomNumberGenerator.new()
 var _solid: Array = [] # ROWS x COLS bool occupancy for platforms/ground
@@ -49,8 +53,10 @@ var _hazard_tiles: Dictionary = {} # Vector2i -> true
 var _spring_tiles: Dictionary = {} # Vector2i -> true
 var _ladder_tiles: Dictionary = {} # Vector2i -> true
 var _platform_spans: Array = [] # {c0, c1, row} floating shelves to keep reachable
+var _tile_bodies: Dictionary = {} # Vector2i -> StaticBody2D (destructible)
 var _ground_row: int = ROWS - 2
 var _generated_root: Node2D
+var _chaser_count: int = 0
 
 
 func generate(seed_override: int = -999999) -> void:
@@ -66,6 +72,8 @@ func generate(seed_override: int = -999999) -> void:
 	_spring_tiles.clear()
 	_ladder_tiles.clear()
 	_platform_spans.clear()
+	_tile_bodies.clear()
+	_chaser_count = 0
 	_ground_row = ROWS - BORDER - 1
 	for _r in range(ROWS):
 		var row: Array = []
@@ -83,8 +91,9 @@ func generate(seed_override: int = -999999) -> void:
 	_place_hazards()
 	_place_bonus_springs()
 	_compute_spawns()
+	_place_chasers()
 	print(
-		"LevelGenerator: seed=%d world=%dx%d spawns=%d ladders=%d movers=%d spans=%d"
+		"LevelGenerator: seed=%d world=%dx%d spawns=%d ladders=%d movers=%d spans=%d chasers=%d bg=%s"
 		% [
 			last_seed_used,
 			COLS * TILE,
@@ -93,6 +102,8 @@ func generate(seed_override: int = -999999) -> void:
 			_ladder_tiles.size(),
 			_count_movers(),
 			_platform_spans.size(),
+			_chaser_count,
+			last_background_color.to_html(false),
 		]
 	)
 
@@ -122,11 +133,12 @@ func _build_world_border() -> void:
 
 
 func _build_background() -> void:
+	last_background_color = Palette.random_background_color(_rng)
 	var bg := ColorRect.new()
 	bg.name = "WorldBackground"
 	bg.size = Vector2(COLS * TILE, ROWS * TILE)
 	bg.position = Vector2.ZERO
-	bg.color = Palette.BACKGROUND
+	bg.color = last_background_color
 	bg.z_index = -10
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_generated_root.add_child(bg)
@@ -493,6 +505,63 @@ func _place_solid_tile(col: int, row: int) -> void:
 	_add_platform_tile(col, row, Palette.PLATFORM_BROWN)
 
 
+func destroy_tiles_near(world_pos: Vector2, radius_tiles: int = 2) -> void:
+	## Blow a hole in destructible brown tiles (world border slabs are spared).
+	var center := Vector2i(int(world_pos.x / TILE), int(world_pos.y / TILE))
+	for dy in range(-radius_tiles, radius_tiles + 1):
+		for dx in range(-radius_tiles, radius_tiles + 1):
+			if dx * dx + dy * dy > radius_tiles * radius_tiles + 1:
+				continue
+			_destroy_tile_at(center.x + dx, center.y + dy)
+
+
+func _destroy_tile_at(col: int, row: int) -> void:
+	if row < BORDER or row >= ROWS - BORDER or col < BORDER or col >= COLS - BORDER:
+		return
+	var key := Vector2i(col, row)
+	if not _tile_bodies.has(key):
+		return
+	var body: Node = _tile_bodies[key]
+	_tile_bodies.erase(key)
+	_solid[row][col] = false
+	_hazard_tiles.erase(key)
+	_spring_tiles.erase(key)
+	if is_instance_valid(body):
+		body.queue_free()
+
+
+func _place_chasers() -> void:
+	var count := _rng.randi_range(chaser_count_min, chaser_count_max)
+	var placed := 0
+	var attempts := 0
+	while placed < count and attempts < 120:
+		attempts += 1
+		var c := _rng.randi_range(BORDER + 4, COLS - BORDER - 5)
+		var r := _rng.randi_range(BORDER + 4, _ground_row - 2)
+		if _solid[r][c] or _solid[r][c + 1]:
+			continue
+		# Prefer air just above a surface so they start “on” the stage.
+		if r + 2 >= ROWS or not _solid[r + 2][c]:
+			if _rng.randf() < 0.55:
+				continue
+		var pos := Vector2((c + 0.5) * TILE, (r + 0.5) * TILE)
+		var too_close := false
+		for spawn in spawn_points:
+			if pos.distance_to(spawn) < 48.0:
+				too_close = true
+				break
+		if too_close:
+			continue
+		var enemy := CharacterBody2D.new()
+		enemy.set_script(ChaserScript)
+		enemy.position = pos
+		enemy.set("body_color", Palette.CHASER)
+		_generated_root.add_child(enemy)
+		enemy.call("setup", self)
+		placed += 1
+	_chaser_count = placed
+
+
 func _place_moving_platforms() -> void:
 	var count := _rng.randi_range(moving_platform_count_min, moving_platform_count_max)
 	var placed := 0
@@ -740,6 +809,7 @@ func _add_platform_tile(col: int, row: int, color: Color) -> void:
 	visual.color = color
 	body.add_child(visual)
 	_generated_root.add_child(body)
+	_tile_bodies[Vector2i(col, row)] = body
 
 
 func _add_hazard_span(col: int, row: int, width_tiles: int) -> void:

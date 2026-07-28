@@ -58,6 +58,8 @@ var _hurt_invuln_left: float = 0.0
 var _controls_enabled: bool = true
 var _ladder_overlaps: int = 0
 var _climbing: bool = false
+var _dying: bool = false
+var _death_tween: Tween = null
 
 # Buff timers (seconds remaining). Wired for power-ups in later slices.
 var _speed_buff_left: float = 0.0
@@ -66,6 +68,7 @@ var _bullet_buff_left: float = 0.0
 
 
 func _ready() -> void:
+	add_to_group("players")
 	visual.set_color(player_color)
 	motion_mode = MOTION_MODE_GROUNDED
 	respawn_position = global_position
@@ -80,7 +83,7 @@ func _physics_process(delta: float) -> void:
 	var buffs_before := active_buff_codes()
 	_tick_timers(delta)
 	_refresh_buff_presentation(buffs_before)
-	if not _controls_enabled or bool(health.get("is_eliminated")):
+	if _dying or not _controls_enabled or bool(health.get("is_eliminated")):
 		velocity = Vector2.ZERO
 		return
 	_update_climbing_state()
@@ -271,7 +274,7 @@ func _update_buff_visual() -> void:
 
 ## Central damage entry (hazards, melee, future bullets).
 func take_damage(amount: float, from_global: Vector2 = Vector2.ZERO) -> void:
-	if amount <= 0.0 or _hurt_invuln_left > 0.0:
+	if amount <= 0.0 or _hurt_invuln_left > 0.0 or _dying:
 		return
 	if bool(health.get("is_eliminated")):
 		return
@@ -281,7 +284,7 @@ func take_damage(amount: float, from_global: Vector2 = Vector2.ZERO) -> void:
 	_hurt_invuln_left = 0.45
 	visual.play(&"hurt")
 	# Respawn / eliminate handlers already ran if a stock was lost.
-	if bool(health.get("is_eliminated")) or int(health.get("stocks")) < stocks_before:
+	if _dying or bool(health.get("is_eliminated")) or int(health.get("stocks")) < stocks_before:
 		return
 	var push_dir := 1
 	if from_global != Vector2.ZERO:
@@ -327,8 +330,12 @@ func apply_character_data(data: Resource) -> void:
 
 
 func reset_for_match() -> void:
+	_cancel_death_tween()
+	_dying = false
 	_controls_enabled = true
 	visible = true
+	rotation = 0.0
+	modulate = Color(1, 1, 1, 1)
 	velocity = Vector2.ZERO
 	_hurt_invuln_left = 0.0
 	_ladder_overlaps = 0
@@ -342,13 +349,51 @@ func reset_for_match() -> void:
 
 
 func _on_knocked_out(_stocks_remaining: int) -> void:
-	global_position = respawn_position
-	velocity = Vector2.ZERO
-	_hurt_invuln_left = 1.0
+	_play_death_animation(func() -> void:
+		global_position = respawn_position
+		velocity = Vector2.ZERO
+		rotation = 0.0
+		modulate = Color(1, 1, 1, 1)
+		_dying = false
+		_controls_enabled = true
+		visible = true
+		_hurt_invuln_left = 1.0
+	)
 
 
 func _on_eliminated() -> void:
+	_play_death_animation(func() -> void:
+		_dying = false
+		_controls_enabled = false
+		velocity = Vector2.ZERO
+		visible = false
+		rotation = 0.0
+		modulate = Color(1, 1, 1, 1)
+		print("Player P%d eliminated" % player_index)
+	)
+
+
+func _play_death_animation(on_done: Callable) -> void:
+	## Tip ±90° then fade out (stock loss respawns afterward).
+	if _dying:
+		return
+	_dying = true
 	_controls_enabled = false
 	velocity = Vector2.ZERO
-	visible = false
-	print("Player P%d eliminated" % player_index)
+	_cancel_death_tween()
+	var tip: float = (1.0 if randf() < 0.5 else -1.0) * (PI * 0.5)
+	# Prefer tipping in the facing direction ("forward") half the time.
+	if randf() < 0.5:
+		tip = float(facing) * (PI * 0.5)
+	_death_tween = create_tween()
+	_death_tween.set_parallel(true)
+	_death_tween.tween_property(self, "rotation", tip, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	_death_tween.tween_property(self, "modulate:a", 0.0, 0.38).set_delay(0.08)
+	_death_tween.set_parallel(false)
+	_death_tween.tween_callback(on_done)
+
+
+func _cancel_death_tween() -> void:
+	if _death_tween != null and is_instance_valid(_death_tween):
+		_death_tween.kill()
+	_death_tween = null
