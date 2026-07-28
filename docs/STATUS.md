@@ -13,19 +13,19 @@
 | Godot project | Done |
 | 4-player input | Done |
 | Placeholder players | Done |
-| Procedural arena | Done — movers + ladders |
-| Combat | Done — HP/stocks, melee, projectiles |
+| Procedural arena | Done — layered platforms, movers, ladders, springboards |
+| Combat | Done — wrap, pit KO, HP/stocks, melee, projectiles |
 | Power-ups | Done |
 | Character library | Done — 4 square CharacterData entries |
-| Start screen | Done — select / ready / start → Battle |
+| Start screen | Done — join / 20s select timer / sit-outs |
 | Student template | Guide updated; `_template` still slice-11 |
 | Ability gating | Stub (`force_all_abilities = true`) |
 
 ## Recently completed
 
-- `slice-09` + `slice-10`: CharacterLibrary + StartScreen select flow (bundled)
-- `slice-05b`: moving platforms + ladders
-- `slice-08`…`slice-00`: prior work
+- Arena UX polish: wrap, pit KO, 20s select timer, layered platforms, springboards, compact HP bars
+- `slice-09` + `slice-10`: CharacterLibrary + StartScreen select flow
+- Prior M0–M2 slices
 
 ## Blockers
 
@@ -33,5 +33,6 @@
 
 ## Playtest notes
 
-- Boot → roster + P1–P4 slots; Left/Right change fighter; Jump ready; Enter/Shoot starts when all ready
-- Battle uses selected colors; Esc → start screen; F1 new arena
+- Join with any action; first **ready** starts **20s** countdown; sit-outs don’t spawn
+- Wrap on left/right edges; fall out bottom = lose a stock
+- Top row: compact HP bars; Esc menu; F1 new arena

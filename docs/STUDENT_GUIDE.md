@@ -51,6 +51,9 @@ Open the player scene / `PlayerController` and use the Inspector `@export` value
 
 | Action | Binding (per player) |
 |--------|----------------------|
+| Join | Any move / jump / shoot |
 | Change fighter | Left / Right |
 | Ready toggle | Jump |
-| Start (all ready) | Enter or Shoot |
+| Start early | Enter / Shoot (after someone is ready) |
+
+First ready player starts a **20 second** timer. When it ends (or everyone who joined is ready), the match begins with **only ready players**.
