@@ -1,12 +1,11 @@
 extends Node2D
-## Spawns Speed / Jump / Bullets pickups on a random interval.
+## Spawns timed pickups on a random interval (per-type default durations).
 
 const PowerUpScene := preload("res://scenes/PowerUp.tscn")
 const PowerUpScript := preload("res://scripts/powerups/PowerUp.gd")
 
 @export var min_spawn_interval: float = 6.0
 @export var max_spawn_interval: float = 12.0
-@export var buff_duration_seconds: float = 30.0
 @export var max_alive: int = 2
 @export var auto_start: bool = true
 
@@ -61,13 +60,9 @@ func _try_spawn() -> void:
 	if pos == Vector2.INF:
 		return
 	var pickup := PowerUpScene.instantiate()
-	var types := [
-		PowerUpScript.TYPE_SPEED,
-		PowerUpScript.TYPE_JUMP,
-		PowerUpScript.TYPE_BULLETS,
-	]
+	var types: Array = PowerUpScript.ALL_TYPES
 	var chosen: StringName = types[_rng.randi_range(0, types.size() - 1)]
-	pickup.call("setup", chosen, buff_duration_seconds)
+	pickup.call("setup", chosen, PowerUpScript.duration_for(chosen))
 	add_child(pickup)
 	pickup.global_position = pos
 

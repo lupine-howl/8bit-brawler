@@ -111,3 +111,14 @@ You do **not** need to edit `scenes/CharacterLibrary.tscn`, and you do **not** n
 - **F1** new arena · **Esc** menu · melee blocks (3 hits) to dig out if stuck
 - Double jump: press Jump again in the air (if unlocked)
 - Climb: Up/Down on ladders (if unlocked)
+
+### Power-ups
+
+| Code | Effect | Default time |
+|------|--------|--------------|
+| S | Speed | 30s |
+| J | Jump | 30s |
+| B | Stronger bullets | 30s |
+| I | Invincible (gold pulse) | 30s |
+| G | Antigrav — float, Up/Down fly | 10s |
+| F | Autofire — rapid shots | 5s |
