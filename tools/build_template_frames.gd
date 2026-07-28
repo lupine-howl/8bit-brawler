@@ -4,12 +4,16 @@ extends SceneTree
 
 
 func _init() -> void:
-	var anims := ["idle", "run", "jump", "fall", "shoot", "melee", "hurt", "win"]
+	var anims := [
+		"idle", "run", "jump", "double_jump", "fall", "climb", "shoot", "melee", "hurt", "win",
+	]
 	var speeds := {
 		"idle": 4.0,
 		"run": 8.0,
 		"jump": 6.0,
+		"double_jump": 10.0,
 		"fall": 6.0,
+		"climb": 8.0,
 		"shoot": 10.0,
 		"melee": 10.0,
 		"hurt": 8.0,
@@ -19,7 +23,9 @@ func _init() -> void:
 		"idle": true,
 		"run": true,
 		"jump": false,
+		"double_jump": false,
 		"fall": true,
+		"climb": true,
 		"shoot": false,
 		"melee": false,
 		"hurt": false,

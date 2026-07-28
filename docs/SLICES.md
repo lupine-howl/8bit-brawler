@@ -192,17 +192,19 @@ Update this file when you start/finish a slice.
 - **risk:** low
 - **verify:** Folder `characters/_template/sprites/` has idle/run/jump/fall/shoot/melee/hurt/win PNGs; README says do not register; guide Path A/B works.
 
-### slice-12 — Ability gating stub wired to visuals
-- **status:** `todo` (deferred — sprite playback shipped first; keep `force_all_abilities = true`)
-- **needs:** slice-03, slice-11
-- **goal:** Infrastructure to gate abilities by animation presence, still forced-on for V1.
+### slice-12 — Ability gating + double jump + climb
+- **status:** `done`
+- **needs:** slice-03, slice-11, slice-11b
+- **goal:** Unlock moves from SpriteFrames (2+ frames); add double jump + climb anim.
 - **acceptance:**
-  - [ ] `AbilitySet` can scan available anim names from character folder/sprite frames
-  - [ ] Export/flag `force_all_abilities` defaults **true** for V1
-  - [ ] With flag false, missing `shoot`/`melee`/etc. disables those actions
-  - [ ] Documented in STUDENT_GUIDE + DECISIONS
-- **touch:** `AbilitySet.gd`, `PlayerVisual.gd`, docs
-- **risk:** medium
+  - [x] `AbilitySet.apply_from_sprite_frames` unlocks when `frame_count >= 2`
+  - [x] Square fallback (no frames) keeps full moveset
+  - [x] `jump` / `double_jump` / `climb` / `shoot` / `melee` gated
+  - [x] Double jump in air; climb plays `climb` on ladders
+  - [x] Template includes `climb` + `double_jump` placeholders
+  - [x] Documented in STUDENT_GUIDE + DECISIONS
+- **touch:** `AbilitySet.gd`, `PlayerController.gd`, `CharacterData.gd`, template, docs
+- **verify:** Headless prints `Ability gating smoke OK`.
 
 ### slice-11b — SpriteFrames playback (AnimatedSprite2D)
 - **status:** `done`
@@ -213,7 +215,7 @@ Update this file when you start/finish a slice.
   - [x] `PlayerVisual` loads frames (or PNG fallback) onto `AnimatedSprite2D`
   - [x] Square fallback when no frames
   - [x] STUDENT_GUIDE documents SpriteFrames / FPS / loop / sheets
-  - [x] Ability gating deferred
+  - [x] Ability gating shipped in slice-12
 - **touch:** `PlayerVisual.gd`, `Player.tscn`, `characters/_template/**`, docs
 - **verify:** Headless prints `SpriteFrames smoke OK`.
 

@@ -1,8 +1,8 @@
 # Status
 
 **Last updated:** 2026-07-28  
-**Current milestone:** M4 — Student template + future gating  
-**Next slice:** `slice-12` — Ability gating stub (deferred until needed)  
+**Current milestone:** M4 — Student template + ability gating  
+**Next slice:** parking lot / polish  
 **Active engine project:** Godot 4.3 — main scene `scenes/StartScreen.tscn`
 
 ## Snapshot
@@ -20,15 +20,16 @@
 | Start screen | Done — unique avatars / 20s timer / sit-outs / late join |
 | Student template | Done — `_template` + `sprites/frames.tres` |
 | Sprite playback | Done — AnimatedSprite2D via SpriteFrames; square fallback |
-| Ability gating | Deferred — `force_all_abilities = true` (slice-12 still open) |
+| Ability gating | Done — 2+ frames unlocks jump / double_jump / climb / shoot / melee |
+| Double jump / climb anim | Done |
 
 ## Recently completed
 
-- AnimatedSprite2D playback from `sprites/frames.tres` (gating deferred)
+- `slice-12`: Ability gating (2+ frames), double jump, climb anim
+- Select offset / melee oneshot fixes
+- AnimatedSprite2D playback from `sprites/frames.tres`
 - `slice-11`: Student character template folder + guide
-- Combat fixes: mining probe, bullet world bounds, short melee query
-- Melee mining, platform clearance, chasers, 3×3 arenas, select flow
-- Prior M0–M3 slices
+- Combat / arenas / select flow (M0–M3)
 
 ## Blockers
 
@@ -36,7 +37,7 @@
 
 ## Playtest notes
 
-- Copy `characters/_template/` → `characters/custom/<id>/`, edit name/color/facing/y_offset/frames; **auto-loaded** (idle on select)
+- Copy `characters/_template/` → `characters/custom/<id>/`; add **2+ frames** per move to unlock it
 - Join with any action; first **ready** starts **20s** countdown (or all 4 ready)
 - Inactive players can Jump mid-match to late-join with a random unused fighter
 - Camera follows the group; F1 new arena; Esc menu

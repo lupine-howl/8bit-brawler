@@ -52,6 +52,7 @@ var projectile_container: Node = null
 var character_data: Resource = null
 var _coyote_left: float = 0.0
 var _jump_buffer_left: float = 0.0
+var _air_jumps_left: int = 0
 var _melee_cd_left: float = 0.0
 var _shoot_cd_left: float = 0.0
 var _hurt_invuln_left: float = 0.0
@@ -136,13 +137,29 @@ func _handle_jump() -> void:
 		_jump_buffer_left = jump_buffer
 
 	var wants_jump := _jump_buffer_left > 0.0
-	var can_coyote := _coyote_left > 0.0
-	var can_ladder_jump := _climbing
-	if wants_jump and (is_on_floor() or can_coyote or can_ladder_jump) and ability_set.can(&"jump"):
-		velocity.y = jump_velocity * _jump_multiplier()
-		_jump_buffer_left = 0.0
-		_coyote_left = 0.0
-		_climbing = false
+	if not wants_jump:
+		return
+
+	var grounded := is_on_floor() or _coyote_left > 0.0 or _climbing
+	if grounded and ability_set.can(&"jump"):
+		_perform_jump(false)
+	elif (not is_on_floor()) and (not _climbing) and _air_jumps_left > 0 and ability_set.can(&"double_jump"):
+		_perform_jump(true)
+
+
+func _perform_jump(is_double: bool) -> void:
+	velocity.y = jump_velocity * _jump_multiplier()
+	_jump_buffer_left = 0.0
+	_coyote_left = 0.0
+	_climbing = false
+	if is_double:
+		_air_jumps_left = maxi(_air_jumps_left - 1, 0)
+		if visual.has_method("play_oneshot"):
+			visual.call("play_oneshot", &"double_jump")
+		else:
+			visual.play(&"double_jump")
+	else:
+		_air_jumps_left = 1 if ability_set.can(&"double_jump") else 0
 
 
 func enter_ladder(_ladder: Node) -> void:
@@ -156,7 +173,7 @@ func exit_ladder(_ladder: Node) -> void:
 
 
 func _update_climbing_state() -> void:
-	if _ladder_overlaps <= 0:
+	if _ladder_overlaps <= 0 or not ability_set.can(&"climb"):
 		_climbing = false
 		return
 	var climb_axis := Input.get_axis(_action("up"), _action("down"))
@@ -200,6 +217,7 @@ func _handle_combat() -> void:
 func _update_coyote(delta: float) -> void:
 	if is_on_floor():
 		_coyote_left = coyote_time
+		_air_jumps_left = 1 if ability_set.can(&"double_jump") else 0
 	else:
 		_coyote_left = maxf(_coyote_left - delta, 0.0)
 	_jump_buffer_left = maxf(_jump_buffer_left - delta, 0.0)
@@ -212,7 +230,8 @@ func _update_visual_state() -> void:
 	if visual.has_method("is_oneshot_playing") and bool(visual.call("is_oneshot_playing")):
 		return
 	if _climbing:
-		visual.play(&"run" if absf(velocity.y) > 8.0 or absf(velocity.x) > 8.0 else &"idle")
+		var climbing_move := absf(velocity.y) > 8.0 or absf(velocity.x) > 8.0
+		visual.play(&"climb" if climbing_move else &"idle")
 		return
 	if not is_on_floor():
 		visual.play(&"jump" if velocity.y < 0.0 else &"fall")
@@ -309,6 +328,7 @@ func apply_spring(impulse_y: float) -> void:
 	velocity.y = impulse_y
 	_coyote_left = 0.0
 	_jump_buffer_left = 0.0
+	_air_jumps_left = 1 if ability_set.can(&"double_jump") else 0
 	visual.play(&"jump")
 
 
@@ -342,6 +362,18 @@ func apply_character_data(data: Resource) -> void:
 		else:
 			visual.set_color(player_color)
 		_update_buff_visual()
+	_sync_abilities_from_character(data)
+
+
+func _sync_abilities_from_character(data: Resource) -> void:
+	if ability_set == null:
+		return
+	var frames: SpriteFrames = CharacterData.load_sprite_frames(data)
+	if frames == null:
+		ability_set.call("use_square_defaults")
+	else:
+		ability_set.call("apply_from_sprite_frames", frames)
+	_air_jumps_left = 1 if ability_set.can(&"double_jump") else 0
 
 
 func reset_for_match() -> void:
@@ -355,6 +387,7 @@ func reset_for_match() -> void:
 	_hurt_invuln_left = 0.0
 	_ladder_overlaps = 0
 	_climbing = false
+	_air_jumps_left = 1 if ability_set.can(&"double_jump") else 0
 	_speed_buff_left = 0.0
 	_jump_buff_left = 0.0
 	_bullet_buff_left = 0.0

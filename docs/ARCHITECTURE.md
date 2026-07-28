@@ -23,7 +23,7 @@ res://
     player/
       PlayerController.gd        # physics + exports + actions
       PlayerVisual.gd            # square now; AnimatedSprite2D later
-      AbilitySet.gd              # V1: all true; later: anim-gated
+      AbilitySet.gd              # Gates jump/double_jump/climb/shoot/melee (2+ frames)
     characters/
       CharacterData.gd           # Resource
       CharacterLibrary.gd
@@ -61,7 +61,7 @@ Agents should create folders as slices need them; do not invent parallel trees.
 
 - `CharacterBody2D` (preferred) with exported movement/combat tuning.
 - Reads player index → input actions (`p1_left`, `p1_jump`, …).
-- Asks `AbilitySet` before performing shoot/melee/etc. (V1 always allows).
+- Asks `AbilitySet` before jump / double jump / climb / shoot / melee (2+ anim frames).
 - Applies power-up modifiers without hard-coding durations in many places — prefer a small buff component or dictionary on the player.
 
 ### PlayerVisual

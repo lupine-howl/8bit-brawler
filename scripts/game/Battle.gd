@@ -237,6 +237,7 @@ func _smoke_test_sprites(player: Node) -> void:
 	assert(str(visual.get("_current_anim")) == "melee")
 	visual.call("play", &"idle") ## locomotion must not interrupt oneshot
 	assert(str(visual.get("_current_anim")) == "melee")
+	_smoke_test_ability_gating(player)
 	# Restore library selection for the real match.
 	var gm: Node = get_node_or_null("/root/GameManager")
 	if gm != null:
@@ -244,6 +245,32 @@ func _smoke_test_sprites(player: Node) -> void:
 		if real != null:
 			player.call("apply_character_data", real)
 	print("SpriteFrames smoke OK")
+
+
+func _smoke_test_ability_gating(player: Node) -> void:
+	var abilities: Node = player.get_node("AbilitySet")
+	# Template frames are 1-frame stubs → gated moves locked.
+	assert(not bool(abilities.call("can", &"jump")))
+	assert(not bool(abilities.call("can", &"double_jump")))
+	assert(not bool(abilities.call("can", &"climb")))
+	assert(not bool(abilities.call("can", &"shoot")))
+	assert(not bool(abilities.call("can", &"melee")))
+	# 2-frame jump/double_jump/climb/shoot unlock those moves.
+	var unlocked := SpriteFrames.new()
+	if unlocked.has_animation(&"default"):
+		unlocked.remove_animation(&"default")
+	var tex: Texture2D = load("res://characters/_template/sprites/idle.png")
+	for anim in [&"jump", &"double_jump", &"climb", &"shoot", &"melee"]:
+		unlocked.add_animation(anim)
+		unlocked.add_frame(anim, tex)
+		unlocked.add_frame(anim, tex)
+	abilities.call("apply_from_sprite_frames", unlocked)
+	assert(bool(abilities.call("can", &"jump")))
+	assert(bool(abilities.call("can", &"double_jump")))
+	assert(bool(abilities.call("can", &"climb")))
+	assert(bool(abilities.call("can", &"shoot")))
+	assert(bool(abilities.call("can", &"melee")))
+	print("Ability gating smoke OK")
 
 
 func _smoke_test_mining() -> void:
