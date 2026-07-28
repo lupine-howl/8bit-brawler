@@ -4,6 +4,11 @@ Add newest entries at the top. Keep each entry short. Agents must not reverse a 
 
 ---
 
+## 2026-07-28 — Bottom world border is a hazard
+
+- **Decision:** The bottom arena border stays a solid collider but is painted hazard-red and covered by a full-width `HazardBlock` (`BottomHazard`). Pit gaps drop fighters onto damage ticks.
+- **Why:** Safe pit landings removed tension from the brown floor gaps.
+
 ## 2026-07-28 — Near-fight respawn + optional dynamic camera zoom
 
 - **Decision:** On stock loss, respawn on a walkable tile near the death position (prefer same 320×180 screen) via `LevelGenerator.pick_respawn_near`. `ArenaCamera` exposes `dynamic_zoom_enabled` (default off) to ease zoom out/in from player span.
