@@ -4,6 +4,11 @@ Add newest entries at the top. Keep each entry short. Agents must not reverse a 
 
 ---
 
+## 2026-07-28 — Character facing, y_offset, select-screen idle
+
+- **Decision:** `CharacterData` exposes `facing` (Right/Left) and `y_offset`. `PlayerVisual` flips relative to art facing and offsets the sprite. Start screen previews play `idle` via `CharacterSelectPreview` when SpriteFrames exist.
+- **Why:** Student art may face left; feet often need a 1–2px nudge vs the 12×12 hitbox; color-only swatches made select hard to read once sprites existed.
+
 ## 2026-07-28 — Hide id / folder_path from CharacterData inspector
 
 - **Decision:** `id` and `folder_path` use `@export_storage` (serialized, not shown in the Inspector). `CharacterLibrary` always fills them from the character folder.

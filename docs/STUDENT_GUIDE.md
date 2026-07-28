@@ -17,14 +17,16 @@ Drop an 8-bit fighter into the game — including **animated sprites** — witho
 2. Edit `characters/custom/<your_id>/character.tres`:
    - **display_name** — start screen label
    - **primary_color** — UI swatch / square fallback color
+   - **facing** — `Right` or `Left` (match how your art is drawn)
+   - **y_offset** — nudge sprite up/down vs the hitbox (negative = up)
 3. Open **`sprites/frames.tres`** (SpriteFrames editor in Godot)
    - For `idle`, `run`, `jump`, `fall`, `shoot`, `melee`, `hurt`, `win`:
      - add frames (PNGs or **Add frames from sprite sheet**)
      - set **Speed (FPS)** and **Loop**
-4. Press **F5**. Your fighter is **autoloaded** onto the start screen — no array registration step.
+4. Press **F5**. Your fighter is **autoloaded** onto the start screen — idle plays in the selector when frames exist.
 
 > Do **not** leave your fighter in `_template/`. Always copy into `characters/custom/`.  
-> The inspector only shows **display_name** / **primary_color** (plus optional paths). `id` and folder path are filled automatically.
+> `id` and folder path are filled automatically (hidden in the inspector).
 
 ### Required animation names
 
@@ -39,7 +41,7 @@ Drop an 8-bit fighter into the game — including **animated sprites** — witho
 | `hurt` | no | Optional |
 | `win` | yes | Optional |
 
-Names must match **exactly** (lowercase). Draw sprites facing **right** (the game flips for left).
+Names must match **exactly** (lowercase). Draw all frames facing the same way, then set **facing** in `character.tres` to match.
 
 ### Sprite sheet tips
 

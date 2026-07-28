@@ -4,10 +4,6 @@ extends Node2D
 ## Prefers AnimatedSprite2D + SpriteFrames from the character folder;
 ## falls back to a colored square when no frames are available.
 
-const ANIM_NAMES := [
-	&"idle", &"run", &"jump", &"fall", &"shoot", &"melee", &"hurt", &"win",
-]
-
 @export var square_size: float = 12.0
 @export var color: Color = Color(0.91, 0.38, 0.29, 1.0)
 @export var sprite_scale: float = 1.0
@@ -18,6 +14,9 @@ const ANIM_NAMES := [
 var _using_sprites: bool = false
 var _current_anim: StringName = &""
 var _base_modulate: Color = Color(1, 1, 1, 1)
+var _art_faces_right: bool = true
+var _y_offset: float = 0.0
+var _move_facing: int = 1
 
 
 func _ready() -> void:
@@ -35,20 +34,27 @@ func set_color(new_color: Color) -> void:
 
 
 func set_facing(facing: int) -> void:
-	if _sprite and _using_sprites:
-		_sprite.flip_h = facing < 0
+	_move_facing = 1 if facing >= 0 else -1
+	_apply_flip()
 
 
 func apply_character_data(data: Resource) -> void:
 	if data == null:
+		_art_faces_right = true
+		_y_offset = 0.0
+		_apply_visual_offset()
 		_use_square_mode()
 		return
 	set_color(data.get("primary_color"))
-	var frames := _load_sprite_frames(data)
+	_art_faces_right = CharacterData.art_faces_right(data)
+	_y_offset = CharacterData.sprite_y_offset(data)
+	_apply_visual_offset()
+	var frames: SpriteFrames = CharacterData.load_sprite_frames(data)
 	if frames != null and _sprite != null:
 		_use_sprite_mode(frames)
 	else:
 		_use_square_mode()
+	_apply_flip()
 
 
 func set_buff_tint(speed_on: bool, jump_on: bool, bullets_on: bool) -> void:
@@ -132,6 +138,7 @@ func _use_sprite_mode(frames: SpriteFrames) -> void:
 	_sprite.sprite_frames = frames
 	_sprite.scale = Vector2(sprite_scale, sprite_scale)
 	_sprite.modulate = _base_modulate
+	_apply_flip()
 	if frames.has_animation(&"idle"):
 		play(&"idle")
 	elif frames.get_animation_names().size() > 0:
@@ -150,41 +157,15 @@ func _use_square_mode() -> void:
 		apply_square()
 
 
-func _load_sprite_frames(data: Resource) -> SpriteFrames:
-	## 1) Explicit export on CharacterData if set
-	## 2) folder_path/sprites/frames.tres
-	## 3) Build from folder_path/sprites/<anim>.png
-	var explicit: String = str(data.get("sprite_frames_path"))
-	if not explicit.is_empty() and ResourceLoader.exists(explicit):
-		var res: Resource = load(explicit)
-		if res is SpriteFrames:
-			return res
-	var folder: String = str(data.get("folder_path")).rstrip("/")
-	if folder.is_empty():
-		return null
-	var frames_path := "%s/sprites/frames.tres" % folder
-	if ResourceLoader.exists(frames_path):
-		var frames_res: Resource = load(frames_path)
-		if frames_res is SpriteFrames:
-			return frames_res
-	return _build_frames_from_pngs(folder)
+func _apply_visual_offset() -> void:
+	if _sprite:
+		_sprite.position = Vector2(0.0, _y_offset)
+	if _polygon:
+		_polygon.position = Vector2(0.0, _y_offset)
 
 
-func _build_frames_from_pngs(folder: String) -> SpriteFrames:
-	var frames := SpriteFrames.new()
-	if frames.has_animation(&"default"):
-		frames.remove_animation(&"default")
-	var any := false
-	for anim in ANIM_NAMES:
-		var path := "%s/sprites/%s.png" % [folder, String(anim)]
-		if not ResourceLoader.exists(path):
-			continue
-		var tex: Texture2D = load(path)
-		if tex == null:
-			continue
-		frames.add_animation(anim)
-		frames.set_animation_speed(anim, 8.0)
-		frames.set_animation_loop(anim, anim == &"idle" or anim == &"run" or anim == &"fall" or anim == &"win")
-		frames.add_frame(anim, tex)
-		any = true
-	return frames if any else null
+func _apply_flip() -> void:
+	if _sprite == null or not _using_sprites:
+		return
+	var face_right := _move_facing >= 0
+	_sprite.flip_h = face_right != _art_faces_right

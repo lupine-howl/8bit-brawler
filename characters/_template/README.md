@@ -8,13 +8,15 @@ Do **not** register `_template` itself — it is never auto-loaded.
 1. Copy `_template/` → `characters/custom/<your_fighter_id>/`
 2. Edit `character.tres`:
    - `display_name`, `primary_color`
+   - `facing` (Right/Left) and `y_offset` if needed
 3. Open `sprites/frames.tres` and replace frames / set FPS / loop
-4. Press **F5** — the fighter is **autoloaded**. Folder name becomes `id`.
+4. Press **F5** — the fighter is **autoloaded** (idle shows on the select screen). Folder name becomes `id`.
 
 ## SpriteFrames tips
 
 - Keep animation names exact: `idle`, `run`, `jump`, `fall`, `shoot`, `melee`, `hurt`, `win`
-- Draw facing **right** (game flips for left)
+- Keep all frames facing the same way; set `facing` in `character.tres` to match
+- Use `y_offset` to line the feet up with the hitbox
 - Import → Filter = **Nearest** for pixel art
 - Use “Add frames from sprite sheet” for strip PNGs
 
