@@ -50,17 +50,18 @@ Update this file when you start/finish a slice.
 - **verify:** Boot logs `InputMap OK: 28 player actions bound`. See `docs/INPUT.md`.
 
 ### slice-03 — Placeholder player controller
-- **status:** `todo`
+- **status:** `done`
 - **needs:** slice-02
 - **goal:** One exported `PlayerController` moves/jumps as a colored square.
 - **acceptance:**
-  - [ ] `CharacterBody2D`-based player scene/script
-  - [ ] Square visual via `PlayerVisual` seam
-  - [ ] Core movement `@export`s present (see ARCHITECTURE)
-  - [ ] Player index selects input prefix
-  - [ ] `AbilitySet` stub always allows jump (and future abilities)
+  - [x] `CharacterBody2D`-based player scene/script
+  - [x] Square visual via `PlayerVisual` seam
+  - [x] Core movement `@export`s present (see ARCHITECTURE)
+  - [x] Player index selects input prefix
+  - [x] `AbilitySet` stub always allows jump (and future abilities)
 - **touch:** `scripts/player/*`, player scene
 - **risk:** medium (physics feel)
+- **verify:** Main scene `PlayerSandbox.tscn` — P1 WASD/Space moves & jumps. Headless prints `PlayerSandbox OK`.
 
 ### slice-04 — Four players in a test arena
 - **status:** `todo`

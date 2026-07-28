@@ -8,7 +8,7 @@ Local 4-player 8-bit brawler for a school project: procedural single-screen aren
 
 1. Install [Godot 4.3+](https://godotengine.org/download) (standard build, not .NET).
 2. Open Godot → **Import** → select this repo’s `project.godot`.
-3. Press **F5** (or Play). The main scene is `scenes/Boot.tscn`.
+3. Press **F5** (or Play). The main scene is `scenes/PlayerSandbox.tscn` (one square on a floor).
 
 Pixel settings already in the project:
 
@@ -27,6 +27,10 @@ Pixel settings already in the project:
 | P4 | Gamepad 1 | D-pad / left stick | A | X | B |
 
 Full notes: [docs/INPUT.md](docs/INPUT.md). Bindings are created by autoload `InputMapSetup`.
+
+### Player sandbox (slice-03)
+
+F5 loads a brown floor and a red P1 square. Tweaks live on the `Player` node Inspector exports (`move_speed`, `jump_velocity`, coyote time, combat knobs, buff multipliers, …).
 
 ## For humans
 
