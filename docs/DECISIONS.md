@@ -4,6 +4,11 @@ Add newest entries at the top. Keep each entry short. Agents must not reverse a 
 
 ---
 
+## 2026-07-28 — Minimum walk clearance between shelves
+
+- **Decision:** Floating shelves / bridges require **3 empty tiles** of headroom above (and may not sit within 3 tiles above another walkable surface). Player body is 12px ≈ 2 tiles; the extra tile keeps ladder exits usable.
+- **Why:** Playtests showed platforms stacked so tightly fighters couldn’t stand or pass between them.
+
 ## 2026-07-28 — Retro BG variety, chasers, death tip, smooth cam
 
 - **Decision:** Each seed picks a dark **retro background** from a fixed palette (fighters stay bright). Camera uses **exponential follow + pixel snap** (and physics interpolation) instead of fighting Camera2D built-in smoothing. **Chaser** enemies spawn around the map with a detection zone; they slowly pursue, deal heavy contact damage, and **explode on walls** carving nearby destructible tiles. On stock loss / elimination, fighters **tip ±90° then fade** before respawn/removal.
