@@ -200,6 +200,8 @@ func _update_coyote(delta: float) -> void:
 
 
 func _update_visual_state() -> void:
+	if visual.has_method("set_facing"):
+		visual.call("set_facing", facing)
 	if _melee_cd_left > melee_cooldown - 0.12:
 		return
 	if _climbing:
@@ -325,7 +327,10 @@ func apply_character_data(data: Resource) -> void:
 		return
 	player_color = data.get("primary_color")
 	if visual:
-		visual.set_color(player_color)
+		if visual.has_method("apply_character_data"):
+			visual.call("apply_character_data", data)
+		else:
+			visual.set_color(player_color)
 		_update_buff_visual()
 
 

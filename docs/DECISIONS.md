@@ -4,11 +4,17 @@ Add newest entries at the top. Keep each entry short. Agents must not reverse a 
 
 ---
 
+## 2026-07-28 — AnimatedSprite2D + SpriteFrames for students
+
+- **Decision:** Fighters play art through `PlayerVisual` → `AnimatedSprite2D` using a per-character **`sprites/frames.tres`** (`SpriteFrames`) with anim names `idle` / `run` / `jump` / `fall` / `shoot` / `melee` / `hurt` / `win`. Students edit frames, FPS, and loop in Godot’s SpriteFrames editor. Fallback: build one-frame anims from `sprites/<name>.png`, then colored square. **Ability gating remains deferred** (`force_all_abilities` stays true).
+- **Why:** Best classroom fit — named anims match the existing contract; sheets/PNGs both work; no AnimationPlayer complexity.
+- **Implications:** Square placeholders keep working without frames. Template ships a starter `frames.tres`.
+
 ## 2026-07-28 — Student character template (`slice-11`)
 
 - **Decision:** Ship `characters/_template/` with named placeholder PNGs (`idle`, `run`, `jump`, `fall`, `shoot`, `melee`, `hurt`, `win`) and a non-playable `character.tres`. Students **copy** the folder; `_template` is never registered in `CharacterLibrary`.
 - **Why:** Clear drop-in contract for class art before sprite playback / ability gating (`slice-12`).
-- **Implications:** V1 still draws colored squares from `primary_color`; sprites document the anim contract.
+- **Implications:** Squares remain the fallback; template now also includes `frames.tres` for AnimatedSprite2D.
 
 ## 2026-07-28 — Melee mining of platform tiles
 

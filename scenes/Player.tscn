@@ -28,6 +28,11 @@ script = ExtResource("2_visual")
 color = Color(0.91, 0.38, 0.29, 1)
 polygon = PackedVector2Array(-6, -6, 6, -6, 6, 6, -6, 6)
 
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="PlayerVisual"]
+visible = false
+texture_filter = 0
+
+
 [node name="AbilitySet" type="Node" parent="."]
 script = ExtResource("3_ability")
 

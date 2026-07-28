@@ -15,7 +15,7 @@ Copy it to a new folder; **do not** add `_template/character.tres` to the librar
 
 1. Copy `characters/_template/` → `characters/<your_id>/` (or copy a square placeholder).
 2. Edit `character.tres` (id, display name, color, folder_path).
-3. Replace `sprites/*.png` if you have art (keep the filenames).
+3. Open `sprites/frames.tres` — add frames, set FPS / loop for `idle`, `run`, `jump`, …
 4. Open `scenes/CharacterLibrary.tscn` and append your `.tres` to the `characters` array.
 
 Full steps: [docs/STUDENT_GUIDE.md](../docs/STUDENT_GUIDE.md).
