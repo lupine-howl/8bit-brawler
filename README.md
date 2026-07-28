@@ -1,1 +1,36 @@
 # 8bit-brawler
+
+Local 4-player 8-bit brawler for a school project: procedural single-screen arenas, placeholder square fighters (student sprites later), character library, and timed power-ups.
+
+**Engine:** Godot 4.x (GDScript) — project files arrive in `slice-01`.
+
+## For humans
+
+| Doc | Purpose |
+|-----|---------|
+| [docs/PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md) | Vision, V1 scope, non-goals |
+| [docs/WORKFLOW.md](docs/WORKFLOW.md) | Why slices beat classic agile for agent work |
+| [docs/SLICES.md](docs/SLICES.md) | Ordered backlog with acceptance criteria |
+| [docs/STATUS.md](docs/STATUS.md) | What’s done / next |
+| [docs/STUDENT_GUIDE.md](docs/STUDENT_GUIDE.md) | How students will add characters |
+
+## For coding agents
+
+Start at **[AGENTS.md](AGENTS.md)**. Do not skip `docs/STATUS.md` and `docs/SLICES.md`.
+
+## V1 snapshot
+
+- 4 players: 2× keyboard, 2× gamepad
+- Procedural one-screen block arenas (brown/green/white platforms, red hazards, pink springs)
+- Square placeholders with full moveset (move, jump, melee, shoot)
+- Power-ups: speed, bullets, jump (~30s)
+- Character library + start screen selection (scaffold → playable across M3)
+- Later: abilities unlock only for animations students actually add
+
+## Workflow choice
+
+This repo uses **spec-driven vertical slices**, not Scrum sprints. See [docs/WORKFLOW.md](docs/WORKFLOW.md).
+
+## Current status
+
+See [docs/STATUS.md](docs/STATUS.md). Next implementation slice: **Godot project bootstrap**.
