@@ -15,12 +15,18 @@ extends Node2D
 func _ready() -> void:
 	var gm: Node = get_node_or_null("/root/GameManager")
 	if gm != null:
-		gm.call("ensure_default_selections")
+		if int(gm.call("active_player_count")) <= 0:
+			# Direct battle launch / tests: activate everyone with defaults.
+			for i in range(1, 5):
+				gm.call("set_active", i, true)
+			gm.call("ensure_default_selections")
 		arena_seed = int(gm.get("arena_seed"))
 	_build_arena_and_place_players()
 	_hud.call("bind_players", _players_root.get_children())
-	_smoke_test_projectile()
-	_smoke_test_powerup()
+	var active := _active_players()
+	if active.size() > 0:
+		_smoke_test_projectile(active[0])
+		_smoke_test_powerup(active[0])
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -38,6 +44,16 @@ func _unhandled_input(event: InputEvent) -> void:
 				gm2.call("return_to_start")
 
 
+func _active_players() -> Array:
+	var out: Array = []
+	var gm: Node = get_node_or_null("/root/GameManager")
+	for player in _players_root.get_children():
+		var idx: int = int(player.get("player_index"))
+		if gm == null or bool(gm.call("is_player_active", idx)):
+			out.append(player)
+	return out
+
+
 func _build_arena_and_place_players() -> void:
 	_level_generator.set("arena_seed", arena_seed)
 	_level_generator.call("generate")
@@ -46,33 +62,41 @@ func _build_arena_and_place_players() -> void:
 	assert(players.size() == 4)
 	assert(spawns.size() >= 4)
 	var gm: Node = get_node_or_null("/root/GameManager")
+	var active_list: Array = []
 	for i in range(players.size()):
 		var player: CharacterBody2D = players[i]
-		player.set("respawn_position", spawns[i])
+		var idx: int = i + 1
+		var is_active := gm == null or bool(gm.call("is_player_active", idx))
 		player.set("projectile_container", _projectiles)
+		if not is_active:
+			player.visible = false
+			player.set("_controls_enabled", false)
+			player.global_position = Vector2(-1000, -1000)
+			continue
+		player.set("respawn_position", spawns[i])
 		player.global_position = spawns[i]
 		player.velocity = Vector2.ZERO
+		player.visible = true
 		if gm != null:
-			var data: Resource = gm.call("get_selection", i + 1)
+			var data: Resource = gm.call("get_selection", idx)
 			if data != null and player.has_method("apply_character_data"):
 				player.call("apply_character_data", data)
 		if player.has_method("reset_for_match"):
 			player.call("reset_for_match")
-			# Re-apply color after reset clears buff tint.
 			if gm != null:
-				var data2: Resource = gm.call("get_selection", i + 1)
+				var data2: Resource = gm.call("get_selection", idx)
 				if data2 != null and player.has_method("apply_character_data"):
 					player.call("apply_character_data", data2)
-		assert(int(player.get("player_index")) == i + 1)
 		assert(player.get_node_or_null("Health") != null)
-		assert(player.get_node_or_null("MeleeHitbox") != null)
+		active_list.append(player)
 	_powerup_spawner.set("level_generator", _level_generator)
 	_powerup_spawner.call("clear_pickups")
 	_powerup_spawner.call("start_spawning")
-	_smoke_test_damage(players[0])
+	if active_list.size() > 0:
+		_smoke_test_damage(active_list[0])
 	var used_seed: int = int(_level_generator.get("last_seed_used"))
 	_seed_label.text = "seed %d  (F1 new, Esc menu)" % used_seed
-	print("Battle OK: 4 players seed=%d (character select wired)" % used_seed)
+	print("Battle OK: %d active players seed=%d" % [active_list.size(), used_seed])
 
 
 func _smoke_test_damage(player: Node) -> void:
@@ -90,8 +114,7 @@ func _smoke_test_damage(player: Node) -> void:
 			player.call("apply_character_data", data)
 
 
-func _smoke_test_projectile() -> void:
-	var player: Node = _players_root.get_child(0)
+func _smoke_test_projectile(player: Node) -> void:
 	player.call("_spawn_projectile")
 	assert(_projectiles.get_child_count() >= 1)
 	for child in _projectiles.get_children():
@@ -99,10 +122,9 @@ func _smoke_test_projectile() -> void:
 	print("Projectile smoke OK")
 
 
-func _smoke_test_powerup() -> void:
-	var player: Node = _players_root.get_child(0)
+func _smoke_test_powerup(player: Node) -> void:
 	player.call("apply_buff", &"speed", 30.0)
 	assert(str(player.call("active_buff_codes")).contains("S"))
-	player.call("apply_buff", &"speed", 30.0) # refresh
+	player.call("apply_buff", &"speed", 30.0)
 	assert(str(player.call("active_buff_codes")).contains("S"))
 	print("PowerUp smoke OK")

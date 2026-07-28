@@ -4,8 +4,10 @@ extends Node
 const START_SCENE := "res://scenes/StartScreen.tscn"
 const BATTLE_SCENE := "res://scenes/Battle.tscn"
 
-## Selected CharacterData resources for P1–P4 (may be null before select).
+## Selected CharacterData resources for P1–P4 (null = not playing).
 var selected_characters: Array = [null, null, null, null]
+## Who locked in during select (false = sit out this match).
+var active_players: Array = [false, false, false, false]
 var arena_seed: int = -1
 
 
@@ -25,7 +27,30 @@ func get_selection(player_index: int) -> Resource:
 	return selected_characters[player_index - 1]
 
 
+func set_active(player_index: int, is_active: bool) -> void:
+	if player_index < 1 or player_index > 4:
+		return
+	active_players[player_index - 1] = is_active
+	if not is_active:
+		selected_characters[player_index - 1] = null
+
+
+func is_player_active(player_index: int) -> bool:
+	if player_index < 1 or player_index > 4:
+		return false
+	return bool(active_players[player_index - 1])
+
+
+func active_player_count() -> int:
+	var n := 0
+	for flag in active_players:
+		if flag:
+			n += 1
+	return n
+
+
 func ensure_default_selections() -> void:
+	## Only fill empty slots for players already marked active (headless / tests).
 	var lib: Node = get_node_or_null("/root/CharacterLibrary")
 	if lib == null:
 		return
@@ -33,7 +58,7 @@ func ensure_default_selections() -> void:
 	if count <= 0:
 		return
 	for i in range(4):
-		if selected_characters[i] == null:
+		if active_players[i] and selected_characters[i] == null:
 			selected_characters[i] = lib.call("get_at", i)
 
 
@@ -44,4 +69,6 @@ func start_battle(seed_value: int = -1) -> void:
 
 
 func return_to_start() -> void:
+	selected_characters = [null, null, null, null]
+	active_players = [false, false, false, false]
 	get_tree().change_scene_to_file(START_SCENE)
