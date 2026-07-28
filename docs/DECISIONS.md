@@ -67,7 +67,7 @@ Add newest entries at the top. Keep each entry short. Agents must not reverse a 
 ## 2026-07-28 — CharacterLibrary autoload + StartScreen main scene
 
 - **Decision:** `CharacterData` resources live under `characters/<id>/character.tres`. `scenes/CharacterLibrary.tscn` is an **autoload** with an exported `characters` array (four V1 squares pre-filled). `GameManager` autoload holds P1–P4 selections. Main scene is **StartScreen**.
-- **Why:** Students register fighters in the editor array; select flow stays separate from Battle.
+- **Why:** Built-in squares stay in the editor array; student fighters drop into `custom/` and are scanned. Select flow stays separate from Battle.
 - **Battle:** reads selections and calls `PlayerController.apply_character_data()` (color for V1). Esc returns to start; F1 still regenerates arena.
 
 ## 2026-07-28 — Moving platforms + ladders in procedural arenas

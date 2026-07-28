@@ -43,7 +43,7 @@ A classroom-friendly local brawler where students can later drop 8-bit character
 ## Character library (scaffold in V1, fuller later)
 
 - Expandable library of characters represented as nodes/resources in the editor.
-- Students add a character by creating a folder + registering it in the library structure.
+- Students add a character by dropping a folder under `characters/custom/` (auto-loaded; id from folder name).
 - Start screen reads the library and shows available fighters.
 - Players select characters, then brawl.
 
