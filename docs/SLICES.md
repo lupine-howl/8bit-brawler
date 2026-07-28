@@ -64,15 +64,16 @@ Update this file when you start/finish a slice.
 - **verify:** Main scene `PlayerSandbox.tscn` — P1 WASD/Space moves & jumps. Headless prints `PlayerSandbox OK`.
 
 ### slice-04 — Four players in a test arena
-- **status:** `todo`
+- **status:** `done`
 - **needs:** slice-03
 - **goal:** Battle scene runs four independently controlled squares.
 - **acceptance:**
-  - [ ] Four player instances with distinct colors
-  - [ ] Temporary static floor so physics can be verified
-  - [ ] All four can move/jump with their devices (or keyboard fallbacks documented if pads absent)
+  - [x] Four player instances with distinct colors
+  - [x] Temporary static floor so physics can be verified
+  - [x] All four can move/jump with their devices (or keyboard fallbacks documented if pads absent)
 - **touch:** `scenes/Battle.tscn`
 - **risk:** low
+- **verify:** Main scene `Battle.tscn` — 4 colored squares. Headless prints `Battle OK: 4 players ready…`.
 
 ### slice-05 — Procedural one-screen level
 - **status:** `todo`
