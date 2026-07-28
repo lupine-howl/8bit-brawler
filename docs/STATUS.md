@@ -13,17 +13,18 @@
 | Godot project | Done |
 | 4-player input | Done |
 | Placeholder players | Done |
-| Procedural arena | Done — layered platforms, movers, ladders, springboards |
+| Procedural arena | Done — 1-high brown, mountain/ladder access, movers, springs |
 | Combat | Done — wrap, pit KO, HP/stocks, melee, projectiles |
 | Power-ups | Done |
 | Character library | Done — 4 square CharacterData entries |
-| Start screen | Done — join / 20s select timer / sit-outs |
+| Start screen | Done — unique avatars / 20s timer / sit-outs / late join |
 | Student template | Guide updated; `_template` still slice-11 |
 | Ability gating | Stub (`force_all_abilities = true`) |
 
 ## Recently completed
 
-- Arena UX polish: wrap, pit KO, 20s select timer, layered platforms, springboards, compact HP bars
+- Accessible arenas (1-high brown, mountain/ladder, path guarantees), fixed 20s select timer, unique avatars, mid-match Jump-to-join
+- Arena UX polish: wrap, pit KO, springboards, compact HP bars
 - `slice-09` + `slice-10`: CharacterLibrary + StartScreen select flow
 - Prior M0–M2 slices
 
@@ -33,6 +34,8 @@
 
 ## Playtest notes
 
-- Join with any action; first **ready** starts **20s** countdown; sit-outs don’t spawn
+- Join with any action; first **ready** starts **20s** countdown (or all 4 ready); sit-outs don’t spawn
+- Inactive players can press **Jump** in battle to late-join with a random unused fighter
+- No two players share an avatar on the title screen or on late join
 - Wrap on left/right edges; fall out bottom = lose a stock
 - Top row: compact HP bars; Esc menu; F1 new arena

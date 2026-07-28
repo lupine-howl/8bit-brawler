@@ -1,5 +1,6 @@
 extends Node2D
 ## Character select with a 20s window after the first ready player.
+## Avatars stay unique across joined players.
 
 const PLAYER_SLOT_COUNT := 4
 const SELECT_TIMER_SECONDS := 20.0
@@ -40,9 +41,9 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.physical_keycode == KEY_ENTER:
-			if _ready_count() > 0 and (_all_joined_ready() or _timer_active):
-				_finish_select_window()
+		# Enter skips the remaining timer once at least one fighter is ready.
+		if event.physical_keycode == KEY_ENTER and _ready_count() > 0 and _timer_active:
+			_finish_select_window()
 	for p in range(1, PLAYER_SLOT_COUNT + 1):
 		_handle_player_input(p)
 
@@ -58,6 +59,7 @@ func _handle_player_input(player_index: int) -> void:
 
 	if not _joined[i]:
 		_joined[i] = true
+		_assign_unique_index(i)
 		_refresh_ui()
 		if left:
 			_cycle(i, -1)
@@ -73,7 +75,7 @@ func _handle_player_input(player_index: int) -> void:
 		_cycle(i, 1)
 	elif jump:
 		_set_ready(i, not _ready_flags[i])
-	elif shoot and _ready_count() > 0:
+	elif shoot and _ready_count() > 0 and _timer_active:
 		_finish_select_window()
 
 
@@ -84,7 +86,8 @@ func _set_ready(slot: int, is_ready: bool) -> void:
 		_timer_left = SELECT_TIMER_SECONDS
 		print("StartScreen: select timer started (%ss)" % int(SELECT_TIMER_SECONDS))
 	_refresh_ui()
-	if _all_joined_ready() and _ready_count() > 0:
+	# Only skip the timer when every seat is ready — not when the joined subset is.
+	if _ready_count() >= PLAYER_SLOT_COUNT:
 		_finish_select_window()
 
 
@@ -95,8 +98,34 @@ func _cycle(slot: int, delta_index: int) -> void:
 	var count: int = int(lib.call("get_count"))
 	if count <= 0:
 		return
-	_indices[slot] = posmod(_indices[slot] + delta_index, count)
+	var taken := _taken_indices(slot)
+	for _step in range(count):
+		_indices[slot] = posmod(_indices[slot] + delta_index, count)
+		if not taken.has(_indices[slot]):
+			break
 	_refresh_ui()
+
+
+func _taken_indices(except_slot: int) -> Dictionary:
+	var taken := {}
+	for i in range(PLAYER_SLOT_COUNT):
+		if i == except_slot:
+			continue
+		if _joined[i] or _ready_flags[i]:
+			taken[_indices[i]] = true
+	return taken
+
+
+func _assign_unique_index(slot: int) -> void:
+	var lib: Node = get_node("/root/CharacterLibrary")
+	var count: int = int(lib.call("get_count"))
+	var taken := _taken_indices(slot)
+	if not taken.has(_indices[slot]):
+		return
+	for i in range(count):
+		if not taken.has(i):
+			_indices[slot] = i
+			return
 
 
 func _clamp_indices() -> void:
@@ -148,7 +177,7 @@ func _refresh_ui() -> void:
 	else:
 		_timer_label.text = "First ready starts 20s timer"
 
-	_hint.text = "Any key joins  Left/Right pick  Jump ready"
+	_hint.text = "Any key joins  Left/Right pick  Jump ready  (unique fighters)"
 	_title.text = "8bit-brawler"
 	_refresh_swatches()
 
@@ -179,17 +208,6 @@ func _ready_count() -> int:
 	return n
 
 
-func _all_joined_ready() -> bool:
-	var any_joined := false
-	for i in range(PLAYER_SLOT_COUNT):
-		if not _joined[i]:
-			continue
-		any_joined = true
-		if not _ready_flags[i]:
-			return false
-	return any_joined
-
-
 func _finish_select_window() -> void:
 	if _start_cooldown > 0.0:
 		return
@@ -205,6 +223,8 @@ func _finish_select_window() -> void:
 func _auto_start_headless() -> void:
 	_joined[0] = true
 	_joined[1] = true
+	_indices[0] = 0
+	_indices[1] = 1
 	_ready_flags[0] = true
 	_ready_flags[1] = true
 	_sync_game_manager()

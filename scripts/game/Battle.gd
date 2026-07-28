@@ -38,10 +38,57 @@ func _unhandled_input(event: InputEvent) -> void:
 				gm.set("arena_seed", -1)
 			_build_arena_and_place_players()
 			_hud.call("bind_players", _players_root.get_children())
+			return
 		elif event.physical_keycode == KEY_ESCAPE:
 			var gm2: Node = get_node_or_null("/root/GameManager")
 			if gm2 != null:
 				gm2.call("return_to_start")
+			return
+	_try_late_join(event)
+
+
+func _try_late_join(event: InputEvent) -> void:
+	var gm: Node = get_node_or_null("/root/GameManager")
+	if gm == null:
+		return
+	for player_index in range(1, 5):
+		if bool(gm.call("is_player_active", player_index)):
+			continue
+		var jump_action := StringName("p%d_jump" % player_index)
+		if not event.is_action_pressed(jump_action):
+			continue
+		_late_join_player(player_index)
+		get_viewport().set_input_as_handled()
+		return
+
+
+func _late_join_player(player_index: int) -> void:
+	var gm: Node = get_node("/root/GameManager")
+	var data: Resource = gm.call("pick_unique_random_character")
+	if data == null:
+		return
+	gm.call("set_selection", player_index, data)
+	gm.call("set_active", player_index, true)
+	var players := _players_root.get_children()
+	if player_index < 1 or player_index > players.size():
+		return
+	var player: CharacterBody2D = players[player_index - 1]
+	var spawns: Array = _level_generator.get("spawn_points")
+	var spawn: Vector2 = Vector2(160, 100)
+	if spawns.size() >= player_index:
+		spawn = spawns[player_index - 1]
+	elif spawns.size() > 0:
+		spawn = spawns[randi() % spawns.size()]
+	player.set("projectile_container", _projectiles)
+	player.set("respawn_position", spawn)
+	player.global_position = spawn
+	player.velocity = Vector2.ZERO
+	if player.has_method("reset_for_match"):
+		player.call("reset_for_match")
+	if player.has_method("apply_character_data"):
+		player.call("apply_character_data", data)
+	_hud.call("bind_players", _players_root.get_children())
+	print("Battle: P%d late-joined as %s" % [player_index, str(data.get("display_name"))])
 
 
 func _active_players() -> Array:
