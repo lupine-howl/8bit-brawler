@@ -1,0 +1,193 @@
+# Vertical slices (agent backlog)
+
+Work **top to bottom**. Only start a slice when its `needs` are `done`.
+
+Status values: `todo` | `in_progress` | `done` | `blocked`
+
+Update this file when you start/finish a slice.
+
+---
+
+## Milestone M0 — Docs & contract
+
+### slice-00 — Agent documentation set
+- **status:** `done`
+- **needs:** none
+- **goal:** Repo has agent entrypoint, product spec, architecture, workflow, conventions, status, decisions, student guide stub.
+- **acceptance:**
+  - [x] `AGENTS.md` exists and points to docs
+  - [x] `docs/WORKFLOW.md` explains slices vs agile
+  - [x] Remaining docs listed in README
+  - [x] PR opened for this milestone
+
+---
+
+## Milestone M1 — Playable squares on a procedural arena
+
+### slice-01 — Godot project bootstrap
+- **status:** `todo`
+- **needs:** slice-00
+- **goal:** Godot 4 project opens with pixel-friendly viewport settings.
+- **acceptance:**
+  - [ ] `project.godot` committed
+  - [ ] Main scene placeholder set (can be empty Battle or Boot)
+  - [ ] Stretch / viewport configured for pixel art (nearest)
+  - [ ] README explains how to open/run in Godot 4
+- **touch:** project root, README
+- **risk:** low
+
+### slice-02 — Input map for 4 players
+- **status:** `todo`
+- **needs:** slice-01
+- **goal:** P1–P2 keyboard and P3–P4 gamepad actions exist with documented defaults.
+- **acceptance:**
+  - [ ] Prefixed actions `p1_*` … `p4_*` for move/jump/melee/shoot
+  - [ ] Defaults match PRODUCT_SPEC device split
+  - [ ] README or docs table lists bindings
+- **touch:** `project.godot` and/or `InputMapSetup.gd`
+- **risk:** low
+
+### slice-03 — Placeholder player controller
+- **status:** `todo`
+- **needs:** slice-02
+- **goal:** One exported `PlayerController` moves/jumps as a colored square.
+- **acceptance:**
+  - [ ] `CharacterBody2D`-based player scene/script
+  - [ ] Square visual via `PlayerVisual` seam
+  - [ ] Core movement `@export`s present (see ARCHITECTURE)
+  - [ ] Player index selects input prefix
+  - [ ] `AbilitySet` stub always allows jump (and future abilities)
+- **touch:** `scripts/player/*`, player scene
+- **risk:** medium (physics feel)
+
+### slice-04 — Four players in a test arena
+- **status:** `todo`
+- **needs:** slice-03
+- **goal:** Battle scene runs four independently controlled squares.
+- **acceptance:**
+  - [ ] Four player instances with distinct colors
+  - [ ] Temporary static floor so physics can be verified
+  - [ ] All four can move/jump with their devices (or keyboard fallbacks documented if pads absent)
+- **touch:** `scenes/Battle.tscn`
+- **risk:** low
+
+### slice-05 — Procedural one-screen level
+- **status:** `todo`
+- **needs:** slice-04
+- **goal:** Replace temp floor with generated platforms, hazards, springs, spawns.
+- **acceptance:**
+  - [ ] Generator builds within fixed camera bounds
+  - [ ] Platform colors brown/green/white; hazard red; spring pink
+  - [ ] Hazards apply the agreed damage/kill rule (record in DECISIONS)
+  - [ ] Springs apply upward impulse (strength exported)
+  - [ ] Four spawn points used by players
+  - [ ] Optional seed supported
+- **touch:** `scripts/level/*`, Battle scene
+- **risk:** medium
+
+---
+
+## Milestone M2 — Combat + power-ups
+
+### slice-06 — Health/stocks + melee
+- **status:** `todo`
+- **needs:** slice-05
+- **goal:** Players can melee each other and lose health or stocks.
+- **acceptance:**
+  - [ ] Melee action spawns/enables hitbox when `AbilitySet.can("melee")`
+  - [ ] Damage API centralized
+  - [ ] KO / stock loss behavior defined and documented in DECISIONS
+  - [ ] Minimal HUD shows life state
+- **touch:** combat scripts, player, UI
+- **risk:** medium
+
+### slice-07 — Projectiles
+- **status:** `todo`
+- **needs:** slice-06
+- **goal:** Shoot fires bullets with exported tuning.
+- **acceptance:**
+  - [ ] `pX_shoot` spawns projectile in facing direction
+  - [ ] Cooldown respected
+  - [ ] Projectile damages opponents then despawns
+  - [ ] Lifetime / speed / damage exported
+- **touch:** `Projectile.gd`, player shoot path
+- **risk:** low
+
+### slice-08 — Power-up spawner
+- **status:** `todo`
+- **needs:** slice-07
+- **goal:** Random Speed / Bullets / Jump pickups with ~30s duration.
+- **acceptance:**
+  - [ ] Spawner interval min/max exported
+  - [ ] Three types apply distinct modifiers
+  - [ ] Duration default 30s, exported
+  - [ ] Re-pickup refreshes duration (unless DECISIONS says otherwise)
+  - [ ] HUD or player tint shows active buff
+- **touch:** `scripts/powerups/*`, player buff handling, UI
+- **risk:** medium
+
+---
+
+## Milestone M3 — Library + start screen
+
+### slice-09 — CharacterData + CharacterLibrary
+- **status:** `todo`
+- **needs:** slice-01
+- **goal:** Editor-visible library of character resources/nodes.
+- **acceptance:**
+  - [ ] `CharacterData` resource with id, display name, folder, color
+  - [ ] Library enumerates registered characters
+  - [ ] At least four V1 placeholder entries (squares)
+  - [ ] Documented how to register a new entry (pointer to STUDENT_GUIDE)
+- **note:** Can proceed in parallel with M2 only if it does not edit player combat files heavily; prefer after slice-05 if unsure.
+- **touch:** `scripts/characters/*`, `characters/*`
+- **risk:** low
+
+### slice-10 — Start screen select → battle
+- **status:** `todo`
+- **needs:** slice-05, slice-09
+- **goal:** Players join, pick library fighters, start a brawl.
+- **acceptance:**
+  - [ ] Start screen lists library characters
+  - [ ] P1–P4 can select (and show readiness)
+  - [ ] Battle receives selections and spawns matching colors/data
+  - [ ] New procedural layout each battle start (or seeded retry)
+- **touch:** `StartScreen.tscn`, GameManager, Battle
+- **risk:** medium
+
+---
+
+## Milestone M4 — Student template + future gating
+
+### slice-11 — Student character template
+- **status:** `todo`
+- **needs:** slice-09
+- **goal:** Drop-in folder template + guide for sprites/anims.
+- **acceptance:**
+  - [ ] `characters/_template/` with expected anim names
+  - [ ] `docs/STUDENT_GUIDE.md` complete enough for a student to add a fighter
+  - [ ] Placeholder path clearly marked non-production
+- **touch:** `characters/_template/**`, student guide
+- **risk:** low
+
+### slice-12 — Ability gating stub wired to visuals
+- **status:** `todo`
+- **needs:** slice-03, slice-11
+- **goal:** Infrastructure to gate abilities by animation presence, still forced-on for V1.
+- **acceptance:**
+  - [ ] `AbilitySet` can scan available anim names from character folder/sprite frames
+  - [ ] Export/flag `force_all_abilities` defaults **true** for V1
+  - [ ] With flag false, missing `shoot`/`melee`/etc. disables those actions
+  - [ ] Documented in STUDENT_GUIDE + DECISIONS
+- **touch:** `AbilitySet.gd`, `PlayerVisual.gd`, docs
+- **risk:** medium
+
+---
+
+## Parking lot (do not implement unless promoted)
+
+- Online multiplayer
+- CPU players
+- Rolling/multi-screen levels
+- Character editor UI inside the game
+- Workshop content browser beyond folder drop-in

@@ -1,0 +1,38 @@
+# Decisions (ADR-lite)
+
+Add newest entries at the top. Keep each entry short. Agents must not reverse a decision without a new entry.
+
+---
+
+## 2026-07-28 — Spec-driven slices over classic agile
+
+- **Decision:** Manage work with ordered vertical slices + living STATUS, not Scrum sprints.
+- **Why:** Agents need unambiguous acceptance criteria and resumable state; sprint ceremony doesn’t help.
+- **See:** `docs/WORKFLOW.md`
+
+## 2026-07-28 — Engine is Godot 4 + GDScript
+
+- **Decision:** Build in Godot 4.x with GDScript.
+- **Why:** Node tree + `@export` + AnimationPlayer/AnimatedSprite2D match the classroom “drop in sprites / tweak exports” goals.
+- **Implications:** No Unity/Unreal parallel implementation unless a future decision replaces this.
+
+## 2026-07-28 — V1 placeholders have all abilities
+
+- **Decision:** Square fighters can move, jump, melee, and shoot regardless of animations.
+- **Why:** V1 is for gameplay/systems testing before student art exists.
+- **Follow-up:** `slice-12` adds gating behind `force_all_abilities` (default true).
+
+## 2026-07-28 — Single-screen arenas only
+
+- **Decision:** Fixed camera, one screen, no splitscreen.
+- **Why:** Matches the stated V1 scope and keeps procedural generation simple for class demos.
+
+## Open decisions (resolve during implementation)
+
+Record the choice here when implemented:
+
+1. Viewport resolution (candidates: 320×180 vs 640×360)
+2. Damage model: stocks vs HP bar
+3. Hazard behavior: instant KO vs damage ticks vs knockback-only
+4. Win condition: last stock standing vs first to N KOs
+5. Whether power-up re-pickup stacks or refreshes (lean: refresh)
