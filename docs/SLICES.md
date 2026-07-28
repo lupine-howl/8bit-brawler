@@ -76,18 +76,19 @@ Update this file when you start/finish a slice.
 - **verify:** Main scene `Battle.tscn` — 4 colored squares. Headless prints `Battle OK: 4 players ready…`.
 
 ### slice-05 — Procedural one-screen level
-- **status:** `todo`
+- **status:** `done`
 - **needs:** slice-04
 - **goal:** Replace temp floor with generated platforms, hazards, springs, spawns.
 - **acceptance:**
-  - [ ] Generator builds within fixed camera bounds
-  - [ ] Platform colors brown/green/white; hazard red; spring pink
-  - [ ] Hazards apply the agreed damage/kill rule (record in DECISIONS)
-  - [ ] Springs apply upward impulse (strength exported)
-  - [ ] Four spawn points used by players
-  - [ ] Optional seed supported
+  - [x] Generator builds within fixed camera bounds
+  - [x] Platform colors brown/green/white; hazard red; spring pink
+  - [x] Hazards apply the agreed damage/kill rule (record in DECISIONS)
+  - [x] Springs apply upward impulse (strength exported)
+  - [x] Four spawn points used by players
+  - [x] Optional seed supported
 - **touch:** `scripts/level/*`, Battle scene
 - **risk:** medium
+- **verify:** F5 Battle — colored blocks, red hazards knock back, pink springs launch. F1 new seed. Headless: `Battle OK: 4 players on procedural arena`.
 
 ---
 

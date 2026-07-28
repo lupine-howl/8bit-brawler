@@ -4,6 +4,19 @@ Add newest entries at the top. Keep each entry short. Agents must not reverse a 
 
 ---
 
+## 2026-07-28 — Hazards deal damage ticks (not instant KO)
+
+- **Decision:** Red hazard tiles apply **periodic damage ticks** via `Area2D` → `PlayerController.take_damage()`.
+- **Why:** Teaches a reusable damage API for melee/bullets in M2; instant KO is harsh on small arenas.
+- **V1 now:** Knockback + short invulnerability; HP/stocks subtraction lands in `slice-06`.
+- **Springs:** Pink boards call `apply_spring(impulse_y)` with exported strength (default `-280`).
+
+## 2026-07-28 — Procedural arena uses 8×8 block generator
+
+- **Decision:** `LevelGenerator` builds StaticBody/ColorRect blocks in 320×180 (40×22 tiles of 8px), not TileMap (for now).
+- **Why:** Clearest palette teaching hook; easy for students to read generated nodes.
+- **Seed:** `Battle.arena_seed` (`-1` = random); F1 regenerates. Reproducible when seed ≥ 0.
+
 ## 2026-07-28 — Player presentation via PlayerVisual seam
 
 - **Decision:** `PlayerController` owns physics/input; `PlayerVisual` owns the square (later sprites/anims); `AbilitySet` gates actions.
@@ -51,6 +64,6 @@ Record the choice here when implemented:
 
 1. ~~Viewport resolution~~ → **320×180** (see above)
 2. Damage model: stocks vs HP bar
-3. Hazard behavior: instant KO vs damage ticks vs knockback-only
+3. ~~Hazard behavior~~ → **damage ticks** (see above)
 4. Win condition: last stock standing vs first to N KOs
 5. Whether power-up re-pickup stacks or refreshes (lean: refresh)
