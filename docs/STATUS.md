@@ -13,8 +13,8 @@
 | Godot project | Done |
 | 4-player input | Done |
 | Placeholder players | Done |
-| Procedural arena | Done — 1-high brown, mountain/ladder access, movers, springs |
-| Combat | Done — wrap, pit KO, HP/stocks, melee, projectiles |
+| Procedural arena | Done — 3×3 screens, black borders, mountain/ladder access |
+| Combat | Done — follow-cam cage, HP/stocks, melee, projectiles |
 | Power-ups | Done |
 | Character library | Done — 4 square CharacterData entries |
 | Start screen | Done — unique avatars / 20s timer / sit-outs / late join |
@@ -23,8 +23,9 @@
 
 ## Recently completed
 
+- 3×3 screen arenas with average-player camera, camera L/R cage, black world borders (no wrap / no pit KO)
 - Accessible arenas (1-high brown, mountain/ladder, path guarantees), fixed 20s select timer, unique avatars, mid-match Jump-to-join
-- Arena UX polish: wrap, pit KO, springboards, compact HP bars
+- Arena UX polish: springboards, compact HP bars
 - `slice-09` + `slice-10`: CharacterLibrary + StartScreen select flow
 - Prior M0–M2 slices
 
@@ -37,5 +38,5 @@
 - Join with any action; first **ready** starts **20s** countdown (or all 4 ready); sit-outs don’t spawn
 - Inactive players can press **Jump** in battle to late-join with a random unused fighter
 - No two players share an avatar on the title screen or on late join
-- Wrap on left/right edges; fall out bottom = lose a stock
+- Camera follows the group; can’t leave the view on left/right; black walls bound the whole 9-screen map
 - Top row: compact HP bars; Esc menu; F1 new arena

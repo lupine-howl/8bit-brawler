@@ -1,5 +1,5 @@
 extends Node2D
-## 4-player battle on a procedurally generated one-screen arena.
+## 4-player battle on a procedurally generated 3×3-screen arena.
 
 @export var arena_seed: int = -1 ## -1 = random each run (overridden by GameManager when set)
 @export var regenerate_with_key: bool = true ## Press F1 to rebuild arena
@@ -10,6 +10,8 @@ extends Node2D
 @onready var _powerup_spawner: Node2D = $PowerUpSpawner
 @onready var _seed_label: Label = $HUD/SeedLabel
 @onready var _hud: CanvasLayer = $HUD
+@onready var _camera: Camera2D = $ArenaCamera
+@onready var _legacy_bg: ColorRect = $Background
 
 
 func _ready() -> void:
@@ -21,6 +23,8 @@ func _ready() -> void:
 				gm.call("set_active", i, true)
 			gm.call("ensure_default_selections")
 		arena_seed = int(gm.get("arena_seed"))
+	if _legacy_bg != null:
+		_legacy_bg.visible = false
 	_build_arena_and_place_players()
 	_hud.call("bind_players", _players_root.get_children())
 	var active := _active_players()
@@ -139,11 +143,31 @@ func _build_arena_and_place_players() -> void:
 	_powerup_spawner.set("level_generator", _level_generator)
 	_powerup_spawner.call("clear_pickups")
 	_powerup_spawner.call("start_spawning")
+	_configure_camera()
 	if active_list.size() > 0:
 		_smoke_test_damage(active_list[0])
 	var used_seed: int = int(_level_generator.get("last_seed_used"))
+	var world: Rect2 = _level_generator.call("get_world_rect")
 	_seed_label.text = "seed %d  (F1 new, Esc menu)" % used_seed
-	print("Battle OK: %d active players seed=%d" % [active_list.size(), used_seed])
+	print(
+		"Battle OK: %d active players seed=%d world=%dx%d"
+		% [active_list.size(), used_seed, int(world.size.x), int(world.size.y)]
+	)
+
+
+func _configure_camera() -> void:
+	if _camera == null:
+		return
+	var world: Rect2 = _level_generator.call("get_world_rect")
+	if _camera.has_method("configure"):
+		_camera.call("configure", world, _players_root)
+	else:
+		_camera.enabled = true
+		_camera.make_current()
+		_camera.limit_left = int(world.position.x)
+		_camera.limit_top = int(world.position.y)
+		_camera.limit_right = int(world.end.x)
+		_camera.limit_bottom = int(world.end.y)
 
 
 func _smoke_test_damage(player: Node) -> void:

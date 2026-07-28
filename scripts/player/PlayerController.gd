@@ -76,10 +76,6 @@ func _ready() -> void:
 	# Keep Health export in sync with legacy max_health expectations via Health node.
 
 
-const ARENA_WIDTH := 320.0
-const ARENA_FALL_Y := 188.0
-
-
 func _physics_process(delta: float) -> void:
 	var buffs_before := active_buff_codes()
 	_tick_timers(delta)
@@ -95,7 +91,6 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		if _climbing:
 			_coyote_left = coyote_time
-		_apply_screen_bounds()
 		_update_visual_state()
 		return
 	_apply_gravity(delta)
@@ -104,29 +99,7 @@ func _physics_process(delta: float) -> void:
 	_handle_combat()
 	move_and_slide()
 	_update_coyote(delta)
-	_apply_screen_bounds()
 	_update_visual_state()
-
-
-func _apply_screen_bounds() -> void:
-	# Wrap left/right.
-	if global_position.x < 0.0:
-		global_position.x += ARENA_WIDTH
-	elif global_position.x > ARENA_WIDTH:
-		global_position.x -= ARENA_WIDTH
-	# Fall out the bottom → instant stock loss.
-	if global_position.y > ARENA_FALL_Y:
-		_fall_death()
-
-
-func _fall_death() -> void:
-	if bool(health.get("is_eliminated")):
-		return
-	_hurt_invuln_left = 0.0
-	health.call("force_stock_loss")
-	if bool(health.get("is_eliminated")):
-		return
-	# Stock lost → respawn handler already ran via knocked_out signal.
 
 
 func _tick_timers(delta: float) -> void:

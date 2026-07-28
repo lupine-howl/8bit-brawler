@@ -56,7 +56,7 @@ Start at **[AGENTS.md](AGENTS.md)**. Do not skip `docs/STATUS.md` and `docs/SLIC
 ## V1 snapshot
 
 - 4 players: 2× keyboard, 2× gamepad
-- Procedural one-screen block arenas (1-high brown platforms, mountains/ladders for access, red hazards, pink springs, slate movers)
+- Procedural **3×3-screen** arenas (follow-cam, black world borders, 1-high brown platforms, mountains/ladders, hazards, springs, movers)
 - Square placeholders with full moveset (move, jump, melee, shoot)
 - Power-ups: speed, bullets, jump (~30s)
 - Character library + start screen selection (scaffold → playable across M3)

@@ -1,12 +1,17 @@
 extends Node2D
-## Builds a single-screen block arena inside 320×180.
+## Builds a 3×3 screen arena (9 viewports of 320×180 tile cells).
 ## 1-tile-high brown platforms with guaranteed vertical access
 ## (mountain/hill and/or tall ladder), plus springs/ladders so every
-## floating shelf can be reached.
+## floating shelf can be reached. Near-black solid borders fence the map.
 
 const TILE := 8
-const COLS := 40 # 320
-const ROWS := 22 # 176; bottom strip leaves HUD-friendly margin
+const SCREEN_COLS := 40 # one viewport wide
+const SCREEN_ROWS := 22 # one viewport tall (tile cells)
+const SCREENS_X := 3
+const SCREENS_Y := 3
+const COLS := SCREEN_COLS * SCREENS_X # 120 → 960px
+const ROWS := SCREEN_ROWS * SCREENS_Y # 66 → 528px
+const BORDER := 2 # solid world-boundary thickness in tiles
 const JUMP_REACH_Y := 3 # tiles a normal jump can clear
 const JUMP_REACH_X := 4
 const SPRING_REACH_Y := 6
@@ -24,14 +29,14 @@ const Palette := preload("res://scripts/level/ArenaPalette.gd")
 @export var spring_strength: float = -280.0
 @export var hazard_damage: float = 1.0
 @export var hazard_tick_interval: float = 0.45
-@export var platform_count_min: int = 4
-@export var platform_count_max: int = 7
-@export var hazard_count_min: int = 1
-@export var hazard_count_max: int = 3
-@export var spring_count_min: int = 0
-@export var spring_count_max: int = 1
-@export var moving_platform_count_min: int = 1
-@export var moving_platform_count_max: int = 2
+@export var platform_count_min: int = 14
+@export var platform_count_max: int = 22
+@export var hazard_count_min: int = 4
+@export var hazard_count_max: int = 9
+@export var spring_count_min: int = 1
+@export var spring_count_max: int = 3
+@export var moving_platform_count_min: int = 2
+@export var moving_platform_count_max: int = 4
 @export var moving_platform_speed: float = 36.0
 
 ## World-space spawn positions (center of player feet-ish), filled by generate().
@@ -61,13 +66,15 @@ func generate(seed_override: int = -999999) -> void:
 	_spring_tiles.clear()
 	_ladder_tiles.clear()
 	_platform_spans.clear()
-	_ground_row = ROWS - 2
+	_ground_row = ROWS - BORDER - 1
 	for _r in range(ROWS):
 		var row: Array = []
 		row.resize(COLS)
 		row.fill(false)
 		_solid.append(row)
 
+	_build_world_border()
+	_build_background()
 	_build_ground()
 	_build_vertical_access()
 	_build_floating_platforms()
@@ -77,15 +84,52 @@ func generate(seed_override: int = -999999) -> void:
 	_place_bonus_springs()
 	_compute_spawns()
 	print(
-		"LevelGenerator: seed=%d spawns=%d ladders=%d movers=%d spans=%d"
+		"LevelGenerator: seed=%d world=%dx%d spawns=%d ladders=%d movers=%d spans=%d"
 		% [
 			last_seed_used,
+			COLS * TILE,
+			ROWS * TILE,
 			spawn_points.size(),
 			_ladder_tiles.size(),
 			_count_movers(),
 			_platform_spans.size(),
 		]
 	)
+
+
+func get_world_rect() -> Rect2:
+	return Rect2(0, 0, COLS * TILE, ROWS * TILE)
+
+
+func _build_world_border() -> void:
+	## Near-black hard walls on every edge of the 9-screen map.
+	## Mark occupancy for generation, then add four solid slabs (cheap colliders).
+	for c in range(COLS):
+		for t in range(BORDER):
+			_solid[t][c] = true
+			_solid[ROWS - 1 - t][c] = true
+	for r in range(ROWS):
+		for t in range(BORDER):
+			_solid[r][t] = true
+			_solid[r][COLS - 1 - t] = true
+	var w := float(COLS * TILE)
+	var h := float(ROWS * TILE)
+	var t := float(BORDER * TILE)
+	_add_border_slab(0.0, 0.0, w, t) # top
+	_add_border_slab(0.0, h - t, w, t) # bottom
+	_add_border_slab(0.0, 0.0, t, h) # left
+	_add_border_slab(w - t, 0.0, t, h) # right
+
+
+func _build_background() -> void:
+	var bg := ColorRect.new()
+	bg.name = "WorldBackground"
+	bg.size = Vector2(COLS * TILE, ROWS * TILE)
+	bg.position = Vector2.ZERO
+	bg.color = Palette.BACKGROUND
+	bg.z_index = -10
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_generated_root.add_child(bg)
 
 
 func _clear_generated() -> void:
@@ -98,98 +142,112 @@ func _clear_generated() -> void:
 
 
 func _build_ground() -> void:
-	## Single-row brown floor with an optional pit gap.
-	var gap_col := -1
-	var gap_width := 0
-	if _rng.randf() < 0.75:
-		gap_width = _rng.randi_range(3, 6)
-		gap_col = _rng.randi_range(6, COLS - 6 - gap_width)
+	## Brown floor above the bottom border, with a few pit gaps (land on border).
+	var gaps: Array = []
+	var gap_count := _rng.randi_range(2, 4)
+	for _i in range(gap_count):
+		var gap_width := _rng.randi_range(4, 8)
+		var gap_col := _rng.randi_range(BORDER + 4, COLS - BORDER - 4 - gap_width)
+		gaps.append({"c0": gap_col, "c1": gap_col + gap_width - 1})
 
-	for c in range(COLS):
-		if gap_col >= 0 and c >= gap_col and c < gap_col + gap_width:
+	for c in range(BORDER, COLS - BORDER):
+		var in_gap := false
+		for gap in gaps:
+			if c >= int(gap["c0"]) and c <= int(gap["c1"]):
+				in_gap = true
+				break
+		if in_gap:
 			continue
 		_place_solid_tile(c, _ground_row)
 
-	# Bridge above the gap so the pit stays dangerous but crossable.
-	if gap_col >= 0:
-		var bridge_row: int = _ground_row - _rng.randi_range(3, 5)
-		var c0: int = maxi(gap_col - 1, 1)
-		var c1: int = mini(gap_col + gap_width, COLS - 2)
+	for gap in gaps:
+		var bridge_row: int = _ground_row - _rng.randi_range(3, 6)
+		var c0: int = maxi(int(gap["c0"]) - 1, BORDER)
+		var c1: int = mini(int(gap["c1"]) + 1, COLS - BORDER - 1)
 		_place_span(c0, c1, bridge_row, true)
 
 
 func _build_vertical_access() -> void:
-	## Randomize mountain/hill and/or tall ladder on the sides so vertical
-	## travel is always possible, but layouts stay varied.
-	## Per side: 0=mountain, 1=ladder, 2=both, 3=none
-	var left_roll := _rng.randi_range(0, 3)
-	var right_roll := _rng.randi_range(0, 3)
-	if left_roll == 3 and right_roll == 3:
-		if _rng.randf() < 0.5:
-			left_roll = _rng.randi_range(0, 2)
-		else:
-			right_roll = _rng.randi_range(0, 2)
-	# Bias toward opposite features when both sides are active.
-	if left_roll != 3 and right_roll != 3 and _rng.randf() < 0.5:
-		right_roll = 1 if left_roll == 0 else (0 if left_roll == 1 else right_roll)
+	## Outer sides always get climb aids; mid-screen columns often do too.
+	_roll_side_access(true)
+	_roll_side_access(false)
+	if _rng.randf() < 0.8:
+		_add_mid_column_access(SCREEN_COLS)
+	if _rng.randf() < 0.8:
+		_add_mid_column_access(SCREEN_COLS * 2)
 
-	if left_roll == 0 or left_roll == 2:
-		_add_mountain(true)
-	if left_roll == 1 or left_roll == 2:
-		_add_tall_ladder(true)
-	if right_roll == 0 or right_roll == 2:
-		_add_mountain(false)
-	if right_roll == 1 or right_roll == 2:
-		_add_tall_ladder(false)
+
+func _roll_side_access(on_left: bool) -> void:
+	## Per side: 0=mountain, 1=ladder, 2=both
+	var roll := _rng.randi_range(0, 2)
+	if roll == 0 or roll == 2:
+		_add_mountain(on_left)
+	if roll == 1 or roll == 2:
+		_add_tall_ladder(on_left)
+
+
+func _add_mid_column_access(center_col: int) -> void:
+	if _rng.randf() < 0.5:
+		_add_mountain_at(center_col, _rng.randi_range(6, 12), _rng.randf() < 0.5)
+	else:
+		_add_tall_ladder_at(center_col)
 
 
 func _add_mountain(on_left: bool) -> void:
+	var peak := _rng.randi_range(8, 14)
+	var base_col := BORDER if on_left else COLS - BORDER - 1
+	# Left side grows toward center (right); right side grows toward center (left).
+	_add_mountain_at(base_col, peak, on_left)
+
+
+func _add_mountain_at(base_col: int, peak: int, toward_right: bool = true) -> void:
 	## Walkable stair/hill built from 1-high brown tiles.
-	var peak := _rng.randi_range(5, 8)
-	var base_col := 1 if on_left else COLS - 2
 	for i in range(peak):
-		var col: int = base_col + i if on_left else base_col - i
-		var height: int = i + 1 # steps up toward center
-		if col < 1 or col >= COLS - 1:
+		var col: int = base_col + i if toward_right else base_col - i
+		var height: int = i + 1
+		if col < BORDER or col >= COLS - BORDER:
 			continue
 		for h in range(height):
 			var row: int = _ground_row - 1 - h
-			if row < 3:
+			if row < BORDER + 2:
 				break
 			if not _solid[row][col]:
 				_place_solid_tile(col, row)
-	# Small landing ledge at the top toward the arena center.
-	var top_col: int = base_col + peak - 1 if on_left else base_col - (peak - 1)
+	var top_col: int = base_col + peak - 1 if toward_right else base_col - (peak - 1)
 	var top_row: int = _ground_row - peak
-	if top_row >= 4:
-		var c0: int = top_col if on_left else top_col - 2
-		var c1: int = top_col + 2 if on_left else top_col
-		c0 = clampi(c0, 1, COLS - 3)
-		c1 = clampi(c1, c0, COLS - 2)
+	if top_row >= BORDER + 3:
+		var c0: int = top_col if toward_right else top_col - 2
+		var c1: int = top_col + 2 if toward_right else top_col
+		c0 = clampi(c0, BORDER, COLS - BORDER - 3)
+		c1 = clampi(c1, c0, COLS - BORDER - 1)
 		_place_span(c0, c1, top_row, false)
 
 
 func _add_tall_ladder(on_left: bool) -> void:
-	## Tall climb near a side wall; ladder sits beside the landing shelf.
-	var land_row: int = _ground_row - _rng.randi_range(7, 10)
-	if land_row < 3:
-		land_row = 3
-	var land_c0: int = _rng.randi_range(2, 4) if on_left else _rng.randi_range(COLS - 6, COLS - 4)
-	var land_c1: int = land_c0 + 2
-	land_c1 = mini(land_c1, COLS - 2)
+	var land_c0: int = (
+		_rng.randi_range(BORDER + 1, BORDER + 4)
+		if on_left
+		else _rng.randi_range(COLS - BORDER - 6, COLS - BORDER - 4)
+	)
+	_add_tall_ladder_at(land_c0 + 1)
+
+
+func _add_tall_ladder_at(near_col: int) -> void:
+	## Tall climb; ladder sits beside the landing shelf.
+	var land_row: int = _ground_row - _rng.randi_range(10, 18)
+	if land_row < BORDER + 3:
+		land_row = BORDER + 3
+	var land_c0: int = clampi(near_col - 1, BORDER, COLS - BORDER - 4)
+	var land_c1: int = mini(land_c0 + 2, COLS - BORDER - 1)
 	_place_span(land_c0, land_c1, land_row, false)
-	# Prefer the inward face so the climb feeds into the arena.
 	var side_cols: Array[int] = []
-	if on_left:
-		side_cols.assign([land_c1 + 1, land_c0 - 1, land_c1 + 2])
-	else:
-		side_cols.assign([land_c0 - 1, land_c1 + 1, land_c0 - 2])
+	side_cols.assign([land_c1 + 1, land_c0 - 1, land_c1 + 2, land_c0 - 2])
 	var top: int = land_row
 	var height: int = _ground_row - top
 	if height < 4:
 		return
 	for c in side_cols:
-		if c < 1 or c >= COLS - 1:
+		if c < BORDER or c >= COLS - BORDER:
 			continue
 		if _column_air_free(c, top, height):
 			_add_ladder(c, top, height)
@@ -200,11 +258,11 @@ func _build_floating_platforms() -> void:
 	var count := _rng.randi_range(platform_count_min, platform_count_max)
 	var placed := 0
 	var attempts := 0
-	while placed < count and attempts < 80:
+	while placed < count and attempts < 200:
 		attempts += 1
 		var width := _rng.randi_range(3, 7)
-		var row := _rng.randi_range(5, _ground_row - 3)
-		var col := _rng.randi_range(2, COLS - width - 2)
+		var row := _rng.randi_range(BORDER + 4, _ground_row - 3)
+		var col := _rng.randi_range(BORDER + 1, COLS - BORDER - width - 1)
 		if not _rect_free(col, row, width, 1):
 			continue
 		# Prefer shelves a normal jump (or spring) can reach from below.
@@ -278,7 +336,7 @@ func _add_access_ladder(span_c0: int, span_c1: int, platform_row: int, support_r
 		span_c0 - 1, span_c1 + 1, span_c0 - 2, span_c1 + 2,
 	]
 	for c in candidates:
-		if c < 1 or c >= COLS - 1:
+		if c < BORDER or c >= COLS - BORDER:
 			continue
 		if _column_air_free(c, top, height):
 			_add_ladder(c, top, height)
@@ -288,9 +346,9 @@ func _add_access_ladder(span_c0: int, span_c1: int, platform_row: int, support_r
 func _add_access_spring(col: int, support_row: int, span_c0: int, span_c1: int) -> void:
 	# Prefer a 2-wide pad on the support under the shelf.
 	var c := clampi(col, span_c0, span_c1)
-	c = clampi(c, 1, COLS - 3)
+	c = clampi(c, BORDER, COLS - BORDER - 2)
 	for try_c in [c, c - 1, c + 1, span_c0, span_c1]:
-		var cc: int = clampi(try_c, 1, COLS - 3)
+		var cc: int = clampi(try_c, BORDER, COLS - BORDER - 2)
 		if not _solid[support_row][cc] or not _solid[support_row][cc + 1]:
 			continue
 		if support_row - 1 >= 0 and (_solid[support_row - 1][cc] or _solid[support_row - 1][cc + 1]):
@@ -316,7 +374,7 @@ func _add_access_steps(col: int, platform_row: int, support_row: int) -> void:
 	var steps: int = mini(dy, 6)
 	for i in range(steps):
 		var c: int = col - steps + i if on_left else col + steps - i
-		c = clampi(c, 1, COLS - 2)
+		c = clampi(c, BORDER, COLS - BORDER - 1)
 		var row: int = support_row - 1 - i
 		if row <= platform_row:
 			break
@@ -439,11 +497,11 @@ func _place_moving_platforms() -> void:
 	var count := _rng.randi_range(moving_platform_count_min, moving_platform_count_max)
 	var placed := 0
 	var attempts := 0
-	while placed < count and attempts < 40:
+	while placed < count and attempts < 80:
 		attempts += 1
 		var width := _rng.randi_range(3, 5)
-		var row := _rng.randi_range(6, _ground_row - 3)
-		var col := _rng.randi_range(2, COLS - width - 8)
+		var row := _rng.randi_range(BORDER + 5, _ground_row - 3)
+		var col := _rng.randi_range(BORDER + 2, COLS - BORDER - width - 8)
 		if not _rect_free(col, row, width + 6, 1):
 			continue
 		var blocked := false
@@ -471,13 +529,13 @@ func _place_hazards() -> void:
 	var count := _rng.randi_range(hazard_count_min, hazard_count_max)
 	var placed := 0
 	var attempts := 0
-	while placed < count and attempts < 50:
+	while placed < count and attempts < 100:
 		attempts += 1
 		var width := _roll_hazard_width()
-		var c := _rng.randi_range(2, COLS - width - 2)
-		var r := _rng.randi_range(4, _ground_row)
-		# Keep side mountains / tall climbs clear of cheap chip damage.
-		if c <= 5 or c + width - 1 >= COLS - 6:
+		var c := _rng.randi_range(BORDER + 3, COLS - BORDER - width - 3)
+		var r := _rng.randi_range(BORDER + 3, _ground_row)
+		# Keep outer climb routes clearer of chip damage.
+		if c <= BORDER + 6 or c + width - 1 >= COLS - BORDER - 7:
 			continue
 		if not _hazard_span_clear(c, r, width):
 			continue
@@ -519,10 +577,10 @@ func _place_bonus_springs() -> void:
 	var count := _rng.randi_range(spring_count_min, spring_count_max)
 	var placed := 0
 	var attempts := 0
-	while placed < count and attempts < 40:
+	while placed < count and attempts < 80:
 		attempts += 1
-		var c := _rng.randi_range(2, COLS - 4)
-		var r := _rng.randi_range(5, _ground_row)
+		var c := _rng.randi_range(BORDER + 2, COLS - BORDER - 4)
+		var r := _rng.randi_range(BORDER + 4, _ground_row)
 		if not _solid[r][c] or not _solid[r][c + 1]:
 			continue
 		if r - 1 < 0 or _solid[r - 1][c] or _solid[r - 1][c + 1]:
@@ -540,26 +598,32 @@ func _place_bonus_springs() -> void:
 
 
 func _compute_spawns() -> void:
-	## Spread fighters across different regions of the arena.
+	## Spread fighters across different regions of the 9-screen arena.
 	var candidates: Array[Vector2] = []
-	for r in range(3, ROWS - 1):
-		for c in range(1, COLS - 1):
+	for r in range(BORDER + 2, ROWS - BORDER):
+		for c in range(BORDER, COLS - BORDER):
 			if not _solid[r][c] or _solid[r - 1][c]:
 				continue
 			var key := Vector2i(c, r)
 			if _hazard_tiles.has(key) or _spring_tiles.has(key):
 				continue
 			candidates.append(Vector2((c + 0.5) * TILE, r * TILE - 8.0))
+	var screen_w := float(SCREEN_COLS * TILE)
+	var screen_h := float(SCREEN_ROWS * TILE)
 	if candidates.is_empty():
 		spawn_points = [
-			Vector2(40, 140), Vector2(120, 100), Vector2(200, 140), Vector2(280, 100),
+			Vector2(screen_w * 0.5, screen_h * 2.5),
+			Vector2(screen_w * 1.5, screen_h * 1.5),
+			Vector2(screen_w * 2.5, screen_h * 2.5),
+			Vector2(screen_w * 1.5, screen_h * 2.5),
 		]
 		return
+	# Prefer opposite corners / mid screens so the camera starts usefully wide.
 	var zones := [
-		Rect2(0, 0, 160, 100),
-		Rect2(160, 0, 160, 100),
-		Rect2(0, 80, 160, 100),
-		Rect2(160, 80, 160, 100),
+		Rect2(0.0, screen_h * 2.0, screen_w, screen_h),
+		Rect2(screen_w * 2.0, screen_h * 2.0, screen_w, screen_h),
+		Rect2(0.0, 0.0, screen_w, screen_h),
+		Rect2(screen_w * 2.0, 0.0, screen_w, screen_h),
 	]
 	var chosen: Array[Vector2] = []
 	for zone in zones:
@@ -640,6 +704,24 @@ func _count_movers() -> int:
 		if child is AnimatableBody2D:
 			n += 1
 	return n
+
+
+func _add_border_slab(x: float, y: float, w: float, h: float) -> void:
+	var body := StaticBody2D.new()
+	body.position = Vector2(x + w * 0.5, y + h * 0.5)
+	body.collision_layer = 1
+	body.collision_mask = 0
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(w, h)
+	shape.shape = rect
+	body.add_child(shape)
+	var visual := ColorRect.new()
+	visual.size = Vector2(w, h)
+	visual.position = Vector2(-w * 0.5, -h * 0.5)
+	visual.color = Palette.WORLD_BORDER
+	body.add_child(visual)
+	_generated_root.add_child(body)
 
 
 func _add_platform_tile(col: int, row: int, color: Color) -> void:

@@ -4,6 +4,12 @@ Add newest entries at the top. Keep each entry short. Agents must not reverse a 
 
 ---
 
+## 2026-07-28 — 3×3 screen arena + follow camera
+
+- **Decision:** Arenas are **3×3 viewports** (960×528 tile world). Camera follows the **average** active player position, clamped to the world. Players **cannot leave the camera** on the left/right. A near-black **physical border** fences all four world edges (hard top included). **No screen wrap** and **no pit KO**.
+- **Why:** One-screen fights felt small; wrap/pit death fought the larger exploration fantasy.
+- **Implications:** HUD stays viewport-locked via CanvasLayer; F1 still regenerates a full 9-screen map.
+
 ## 2026-07-28 — Ladder sides, flush springs, pulsing hazards
 
 - **Decision:** Access ladders sit **beside** shelves (not under their center) so climbers can step off. Springboards are recessed so the dark pink pad is **flush** with the platform top. Hazards are **2–5 tiles wide** (smaller more likely) and **pulse** red/orange.
@@ -17,7 +23,7 @@ Add newest entries at the top. Keep each entry short. Agents must not reverse a 
 
 ## 2026-07-28 — Arena wrap / pit KO / select timer
 
-- **Decision:** Players **wrap** left↔right. Falling below the screen (`y > 188`) is an **instant stock loss**. Springs are short wide pink pads. Start screen: first ready starts a **20s** timer; only ready players enter the match. *(Platform paint superseded: 1-high brown — see “Accessible arenas” above.)*
+- **Decision (superseded for wrap/pit):** Originally players wrapped left↔right and pit-fell for a stock. **Superseded by “3×3 screen arena + follow camera”.** Springs remain short wide pink pads. Start screen: first ready starts a **20s** timer; only ready players enter the match.
 - **HUD:** Compact colored HP bars + stock pips in one top row (no instructional header text).
 
 ## 2026-07-28 — CharacterLibrary autoload + StartScreen main scene
